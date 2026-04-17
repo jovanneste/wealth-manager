@@ -143,6 +143,10 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+wealth-env/
+
+# App data
+data/
 
 # Spyder project settings
 .spyderproject

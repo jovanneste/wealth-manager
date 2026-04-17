@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wealth History</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f1f5f9; min-height: 100vh; padding: 24px;
+      color: #1e293b;
+    }
+    .container { max-width: 860px; margin: auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 28px; }
+    a.back { color: #2563eb; text-decoration: none; font-size: 0.9rem;
+             display: inline-block; margin-bottom: 20px; }
+    a.back:hover { text-decoration: underline; }
+
+    .card { background: white; border-radius: 12px; padding: 24px 28px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 24px; }
+    .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 16px;
+               color: #334155; }
+
+    /* Goals */
+    .goal { margin-bottom: 18px; }
+    .goal:last-child { margin-bottom: 0; }
+    .goal-header { display: flex; justify-content: space-between;
+                   align-items: baseline; margin-bottom: 6px; }
+    .goal-name { font-size: 0.9rem; font-weight: 500; }
+    .goal-values { font-size: 0.82rem; color: #64748b; }
+    .goal-pct { font-size: 0.82rem; font-weight: 700; margin-left: 10px; }
+    .goal-pct.done { color: #16a34a; }
+    .progress-track { background: #e2e8f0; border-radius: 99px; height: 10px;
+                      overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px;
+                     background: linear-gradient(90deg, #2563eb, #60a5fa);
+                     transition: width 0.4s ease; }
+    .progress-fill.done { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+    /* Chart */
+    .chart-img { width: 100%; border-radius: 8px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead th { text-align: right; font-size: 0.72rem; font-weight: 700;
+               text-transform: uppercase; letter-spacing: 0.06em;
+               color: #94a3b8; padding: 0 8px 10px; white-space: nowrap; }
+    thead th:first-child { text-align: left; }
+    tbody td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9;
+               text-align: right; white-space: nowrap; }
+    tbody td:first-child { text-align: left; color: #64748b; }
+    tbody tr:last-child td { border-bottom: none; }
+    .total-cell { font-weight: 700; color: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a class="back" href="/">← Back to form</a>
+    <h1>Wealth History</h1>
+    <p class="subtitle">All entries, most recent first.</p>
+
+    {% if goals %}
+    <div class="card">
+      <h2>Goals</h2>
+      {% for g in goals %}
+      <div class="goal">
+        <div class="goal-header">
+          <span class="goal-name">{{ g.name }}</span>
+          <span>
+            <span class="goal-values">{{ g.symbol }}{{ "{:,.2f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}</span>
+            <span class="goal-pct {{ 'done' if g.done else '' }}">{{ g.pct }}%{% if g.done %} ✓{% endif %}</span>
+          </span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill {{ 'done' if g.done else '' }}"
+               style="width: {{ g.pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if chart %}
+    <div class="card">
+      <h2>Total wealth over time</h2>
+      <img class="chart-img" src="data:image/png;base64,{{ chart }}" alt="Wealth over time">
+    </div>
+    {% else %}
+    <div class="card">
+      <p style="color:#64748b;font-size:0.9rem">Chart will appear once you have two or more entries.</p>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>All entries</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Freetrade ISA</th>
+              <th>Revolut sav. (GBP)</th>
+              <th>Zopa</th>
+              <th>Revolut sav. (EUR)</th>
+              <th>Revolut car (EUR)</th>
+              <th>Trade Rep. (EUR)</th>
+              <th>Total (GBP)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in entries %}
+            <tr>
+              <td>{{ e["submitted_at"][:10] }}</td>
+              <td>£{{ "{:,.2f}".format(e["freetrade_isa_gbp"]) }}</td>
+              <td>£{{ "{:,.2f}".format(e["revolut_savings_gbp"]) }}</td>
+              <td>£{{ "{:,.2f}".format(e["zopa_gbp"]) }}</td>
+              <td>€{{ "{:,.2f}".format(e["revolut_savings_eur"]) }}</td>
+              <td>€{{ "{:,.2f}".format(e["revolut_car_eur"]) }}</td>
+              <td>€{{ "{:,.2f}".format(e["trade_republic_eur"]) }}</td>
+              <td class="total-cell">£{{ "{:,.2f}".format(e["total_gbp"]) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

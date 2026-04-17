@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wealth Update</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 36px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    h1 { font-size: 1.5rem; color: #1e293b; margin-bottom: 4px; }
+    .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 28px; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin: 20px 0 10px;
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .currency-badge {
+      font-size: 0.7rem;
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .currency-badge.eur { background: #fef9c3; color: #92400e; }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    input[type="number"]:focus { border-color: #2563eb; }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.15s;
+    }
+    button:hover { background: #1d4ed8; }
+    .flash {
+      background: #dcfce7;
+      color: #166534;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .flash.error { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Wealth Update</h1>
+    <p class="subtitle">Enter current balances — a report will be emailed when you submit.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ 'error' if cat == 'error' else '' }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/submit">
+      <div class="section-label">GBP accounts</div>
+
+      <div class="field">
+        <label>Freetrade ISA <span class="currency-badge">GBP</span></label>
+        <input type="number" name="freetrade_isa_gbp" step="0.01" min="0"
+               placeholder="0.00" required>
+      </div>
+      <div class="field">
+        <label>Revolut savings account <span class="currency-badge">GBP</span></label>
+        <input type="number" name="revolut_savings_gbp" step="0.01" min="0"
+               placeholder="0.00" required>
+      </div>
+      <div class="field">
+        <label>Zopa savings account <span class="currency-badge">GBP</span></label>
+        <input type="number" name="zopa_gbp" step="0.01" min="0"
+               placeholder="0.00" required>
+      </div>
+
+      <div class="section-label">EUR accounts</div>
+
+      <div class="field">
+        <label>Revolut savings pot <span class="currency-badge eur">EUR</span></label>
+        <input type="number" name="revolut_savings_eur" step="0.01" min="0"
+               placeholder="0.00" required>
+      </div>
+      <div class="field">
+        <label>Revolut car pot <span class="currency-badge eur">EUR</span></label>
+        <input type="number" name="revolut_car_eur" step="0.01" min="0"
+               placeholder="0.00" required>
+      </div>
+      <div class="field">
+        <label>Trade Republic emergency fund <span class="currency-badge eur">EUR</span></label>
+        <input type="number" name="trade_republic_eur" step="0.01" min="0"
+               placeholder="0.00" required>
+      </div>
+
+      <button type="submit">Submit &amp; send report →</button>
+    </form>
+  </div>
+</body>
+</html>
