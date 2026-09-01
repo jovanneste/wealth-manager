@@ -42,7 +42,7 @@ def _build_changes(current_entry, prev, rate: float) -> list[dict] | None:
             "previous": prev["freetrade_isa_gbp"],
         },
         {
-            "name": "Revolut savings (GBP)",
+            "name": "Spring",
             "symbol": "£",
             "current": current_entry["revolut_savings_gbp"],
             "previous": prev["revolut_savings_gbp"],
@@ -109,7 +109,7 @@ def _build_outflow(current_entry, prev, rate: float) -> dict | None:
             "to_gbp": rate,
         },
         {
-            "name": "Revolut savings (GBP)",
+            "name": "Spring",
             "symbol": "£",
             "current": current_entry["revolut_savings_gbp"],
             "previous": prev["revolut_savings_gbp"],
@@ -154,7 +154,7 @@ def build_report_html(current_entry, all_entries, rate: float) -> str:
             "gbp": current_entry["freetrade_isa_gbp"],
         },
         {
-            "name": "Revolut savings account (GBP)",
+            "name": "Spring",
             "original": f"£{current_entry['revolut_savings_gbp']:,.2f}",
             "gbp": current_entry["revolut_savings_gbp"],
         },

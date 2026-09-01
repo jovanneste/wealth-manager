@@ -19,7 +19,7 @@ def get_goals(entry) -> list[dict] | None:
             "symbol": "€",
         },
         {
-            "name": "Revolut savings (GBP)",
+            "name": "Spring",
             "current": entry["revolut_savings_gbp"],
             "target": _goal("GOAL_REVOLUT_SAVINGS_GBP"),
             "symbol": "£",

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealth</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --border: #e8eaed;
+    --text: #14171f;
+    --text-muted: #6b7280;
+    --text-faint: #9aa0ab;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --up: #16a34a;
+    --down: #dc2626;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.05);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 240px; flex-shrink: 0;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin-bottom: 28px; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: var(--accent); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.95rem; flex-shrink: 0;
+  }
+  .brand-name { font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 12px; border-radius: 10px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); font-size: 0.87rem; font-weight: 500;
+    text-align: left; width: 100%;
+    transition: background 0.12s, color 0.12s;
+    font-family: inherit;
+  }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .nav-item:hover:not(.active) { background: #f2f3f5; color: var(--text); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  /* ── Main ── */
+  .main { flex: 1; min-width: 0; padding: 32px 40px 60px; }
+  .main-inner { max-width: 1060px; margin: 0 auto; }
+  .tab-pane.hidden { display: none; }
+
+  /* ── Flash ── */
+  .flash {
+    background: #ecfdf3; color: #166534; border: 1px solid #bbf7d0;
+    border-radius: 12px; padding: 13px 18px; margin-bottom: 20px; font-size: 0.88rem;
+  }
+  .flash.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c6df2 100%);
+    border-radius: 22px; padding: 30px 34px 22px;
+    color: white; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .hero-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.82; }
+  .hero-value { font-size: 2.7rem; font-weight: 800; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.05; }
+  .hero-change { font-size: 0.85rem; margin-top: 10px; opacity: 0.92; font-weight: 500; }
+  .hero-sub { font-size: 0.8rem; opacity: 0.75; margin-top: 14px; }
+  .hero-spark { margin-top: 10px; }
+
+  /* ── Chart sizing (fixed-height wrapper, not Chart.js aspectRatio, so
+       canvases can never grow to fill the page) ── */
+  .chart-box { position: relative; width: 100%; }
+  .chart-box canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+  .chart-box--spark   { height: 56px; }
+  .chart-box--simple  { height: 220px; }
+  .chart-box--md      { height: 260px; }
+
+
+  /* ── Stat cards ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--border); }
+  .stat-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 8px; }
+  .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 4px; line-height: 1.1; letter-spacing: -0.02em; }
+  .stat-sub { font-size: 0.76rem; color: var(--text-faint); }
+  .stat-up { color: var(--up) !important; }
+  .stat-down { color: var(--down) !important; }
+
+  /* ── Cards ── */
+  .card { background: var(--card); border-radius: var(--radius); padding: 22px 24px; border: 1px solid var(--border); margin-bottom: 16px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 18px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+  .two-col > .card { margin-bottom: 0; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  thead th { text-align: right; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #c3c8d1; padding: 0 8px 10px; white-space: nowrap; }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 9px 8px; border-bottom: 1px solid #f4f5f7; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tbody td:first-child { text-align: left; color: var(--text-muted); }
+  tbody tr:last-child td { border-bottom: none; }
+  tr.total-row td { font-weight: 700; color: var(--text); border-top: 1px solid var(--border); border-bottom: none; padding-top: 12px; }
+  tr.total-row td:first-child { color: var(--text); }
+  .up { color: var(--up); font-weight: 600; }
+  .down { color: var(--down); font-weight: 600; }
+  .total-cell { font-weight: 700; color: var(--accent); }
+
+  /* ── Goals ── */
+  .goal { margin-bottom: 16px; }
+  .goal:last-child { margin-bottom: 0; }
+  .goal-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .goal-name { font-size: 0.85rem; font-weight: 500; color: #334155; }
+  .goal-meta { font-size: 0.78rem; color: var(--text-faint); }
+  .goal-pct { font-size: 0.78rem; font-weight: 700; margin-left: 10px; color: #475569; }
+  .goal-pct.done { color: var(--up); }
+  .progress-track { background: #f1f2f5; border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.4s ease; }
+  .progress-fill.done { background: var(--up); }
+  .goal-eta { font-size: 0.72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; margin-left: 8px; vertical-align: middle; }
+  .goal-eta.bad { color: var(--down); background: #fef2f2; }
+  .goal-eta.done { color: var(--up); background: #f0fdf4; }
+
+  /* ── Misc ── */
+  .no-data { color: var(--text-faint); font-size: 0.85rem; padding: 8px 0; }
+  .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin-top: 4px; }
+  .pd-item-title { font-size: 0.77rem; font-weight: 600; color: #475569; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+  .pd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+  /* ── Page header (per-tab) ── */
+  .page-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 3px; }
+  .page-subtitle { color: var(--text-faint); font-size: 0.83rem; margin-bottom: 22px; }
+
+  /* ── Form (Add Entry) ── */
+  .form-card { max-width: 460px; }
+  .section-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin: 20px 0 10px; }
+  .section-label:first-child { margin-top: 0; }
+  .field { margin-bottom: 14px; }
+  .field label { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 500; color: #334155; margin-bottom: 5px; }
+  .currency-badge { font-size: 0.68rem; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .currency-badge.eur { background: #fef9c3; color: #92400e; }
+  input[type="number"] { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 1rem; outline: none; transition: border-color 0.15s; }
+  input[type="number"]:focus { border-color: var(--accent); }
+  button.submit-btn {
+    width: 100%; padding: 13px; background: var(--accent); color: white; border: none;
+    border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 22px;
+    transition: background 0.15s; font-family: inherit;
+  }
+  button.submit-btn:hover { background: #4338ca; }
+
+  /* ── Cash flow diagram ── */
+  .cf-caption { font-size: 0.82rem; color: var(--text-muted); margin-top: 14px; line-height: 1.5; }
+  .cf-caption code { background: #f2f3f5; padding: 1px 6px; border-radius: 5px; font-size: 0.78rem; }
+  .cf-gap { color: var(--down); font-weight: 600; }
+  .cf-plot-wrap { width: 100%; height: 560px; }
+
+  @media (max-width: 780px) {
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 12px; }
+    .brand { display: none; }
+    .nav { flex-direction: row; gap: 4px; }
+    .nav-item span { display: none; }
+    .nav-item { padding: 9px; }
+    .main { padding: 20px 16px 40px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .pd-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">W</span>
+      <span class="brand-name">Wealth</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-item{{ ' active' if active_tab == 'overview' else '' }}" data-tab="overview">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="2.5" width="6" height="6" rx="1.2"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.2"/>
+          <rect x="2.5" y="11.5" width="6" height="6" rx="1.2"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.2"/>
+        </svg>
+        <span>Overview</span>
+      </button>
+      <button class="nav-item{{ ' active' if active_tab == 'savings' else '' }}" data-tab="savings">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="2.5,14 8,8.5 11.5,12 17.5,5"/><polyline points="12.5,5 17.5,5 17.5,10"/>
+        </svg>
+        <span>Savings</span>
+      </button>
+      <button class="nav-item{{ ' active' if active_tab == 'isa' else '' }}" data-tab="isa">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="10" r="7"/><path d="M10 3 A7 7 0 0 1 17 10 L10 10 Z" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>ISA</span>
+      </button>
+      <button class="nav-item{{ ' active' if active_tab == 'cashflow' else '' }}" data-tab="cashflow">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 5 H7 C9 5 9 10 11 10 H15.5"/><path d="M2.5 15 H7 C9 15 9 10 11 10"/><polyline points="14,7 17.5,10 14,13"/>
+        </svg>
+        <span>Cash Flow</span>
+      </button>
+      <button class="nav-item{{ ' active' if active_tab == 'entries' else '' }}" data-tab="entries">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+        </svg>
+        <span>All Entries</span>
+      </button>
+      <button class="nav-item{{ ' active' if active_tab == 'add' else '' }}" data-tab="add">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="10" r="7.5"/><line x1="10" y1="6.5" x2="10" y2="13.5"/><line x1="6.5" y1="10" x2="13.5" y2="10"/>
+        </svg>
+        <span>Add Entry</span>
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="main-inner">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="flash {{ 'error' if cat == 'error' else '' }}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      {# ══════════════════ OVERVIEW ══════════════════ #}
+      <div id="tab-overview" class="tab-pane{{ '' if active_tab == 'overview' else ' hidden' }}">
+        {% if overview %}
+        <div class="hero">
+          <div class="hero-label">Total wealth</div>
+          <div class="hero-value">£{{ "{:,.0f}".format(overview.current) }}</div>
+          {% if overview.change is not none %}
+          <div class="hero-change">
+            {{ "▲" if overview.up else "▼" }}
+            £{{ "{:,.2f}".format(overview.change | abs) }} ({{ overview.pct }}) vs last entry
+          </div>
+          {% endif %}
+          <div class="hero-spark chart-box chart-box--spark"><canvas id="chart-hero-spark"></canvas></div>
+          <div class="hero-sub">{{ overview.count }} entr{{ "y" if overview.count == 1 else "ies" }} · tracking since {{ overview.first_date }}</div>
+        </div>
+        {% endif %}
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Savings (excl. ISA)</div>
+            <div class="stat-value">{% if savings_summary %}£{{ "{:,.0f}".format(savings_summary.current) }}{% else %}—{% endif %}</div>
+            <div class="stat-sub">{% if savings_summary %}{{ savings_summary.pct }} since {{ savings_summary.first_date }}{% else %}no data yet{% endif %}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Freetrade ISA</div>
+            <div class="stat-value">{% if isa_summary %}£{{ "{:,.0f}".format(isa_summary.current) }}{% else %}—{% endif %}</div>
+            <div class="stat-sub">{% if isa_summary %}{{ isa_summary.pct }} since {{ isa_summary.first_date }}{% else %}no data yet{% endif %}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Entries logged</div>
+            <div class="stat-value">{{ entry_count }}</div>
+            <div class="stat-sub">{% if first_date %}first: {{ first_date }}{% else %}add your first entry{% endif %}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Total wealth over time</h2>
+          {% if entry_count >= 2 %}
+            <div class="chart-box chart-box--simple"><canvas id="chart-total-wealth"></canvas></div>
+          {% else %}
+            <p class="no-data">Chart appears once you have two or more entries.</p>
+          {% endif %}
+        </div>
+
+      </div>
+
+      {# ══════════════════ SAVINGS ══════════════════ #}
+      <div id="tab-savings" class="tab-pane{{ '' if active_tab == 'savings' else ' hidden' }}">
+        <div class="page-title">Savings</div>
+
+        <div class="card">
+          <h2>Accounts over time</h2>
+          {% if entry_count >= 2 %}
+            <div class="chart-box chart-box--md"><canvas id="chart-savings"></canvas></div>
+          {% else %}
+            <p class="no-data">Chart appears once you have two or more entries.</p>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h2>Savings momentum</h2>
+          {% if entry_count >= 2 %}
+          <canvas id="chart-savings-rate"></canvas>
+          {% else %}
+          <p class="no-data">Appears with two or more entries.</p>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h2>Changes between entries</h2>
+          {% if entry_count >= 2 %}
+          <div class="pd-grid">
+            <div>
+              <div class="pd-item-title"><span class="pd-dot" style="background:#2563eb"></span>Spring</div>
+              <canvas id="chart-pd-revolut-gbp"></canvas>
+            </div>
+            <div>
+              <div class="pd-item-title"><span class="pd-dot" style="background:#0891b2"></span>Zopa</div>
+              <canvas id="chart-pd-zopa"></canvas>
+            </div>
+            <div>
+              <div class="pd-item-title"><span class="pd-dot" style="background:#7c3aed"></span>Revolut sav. (EUR) <span style="font-weight:400;color:var(--text-faint)">£ equiv.</span></div>
+              <canvas id="chart-pd-revolut-eur"></canvas>
+            </div>
+            <div>
+              <div class="pd-item-title"><span class="pd-dot" style="background:#d97706"></span>Revolut car (EUR) <span style="font-weight:400;color:var(--text-faint)">£ equiv.</span></div>
+              <canvas id="chart-pd-car-eur"></canvas>
+            </div>
+            <div>
+              <div class="pd-item-title"><span class="pd-dot" style="background:#059669"></span>Emergency Fund (EUR) <span style="font-weight:400;color:var(--text-faint)">£ equiv.</span></div>
+              <canvas id="chart-pd-emergency"></canvas>
+            </div>
+            <div>
+              <div class="pd-item-title"><span class="pd-dot" style="background:#1e293b"></span>Total savings</div>
+              <canvas id="chart-pd-total"></canvas>
+            </div>
+          </div>
+          {% else %}
+          <p class="no-data">Appears with two or more entries.</p>
+          {% endif %}
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Current allocation</h2>
+            {% if entry_count >= 1 %}
+              <canvas id="chart-alloc"></canvas>
+            {% else %}
+              <p class="no-data">No data yet.</p>
+            {% endif %}
+          </div>
+
+          {% if savings_growth %}
+          <div class="card">
+            <h2>Growth since {{ first_date }}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Account</th><th>Now</th><th>Change</th><th>%</th></tr></thead>
+                <tbody>
+                  {% for r in savings_growth %}
+                  <tr{% if r.is_total is defined and r.is_total %} class="total-row"{% endif %}>
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</td>
+                    <td class="{{ 'up' if r.up else 'down' }}">{{ "+" if r.up else "" }}{{ r.symbol }}{{ "{:,.2f}".format(r.change) }}</td>
+                    <td class="{{ 'up' if r.up else 'down' }}">{{ r.pct }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if goals %}
+        <div class="card">
+          <h2>Goals</h2>
+          {% for g in goals %}
+          <div class="goal">
+            <div class="goal-header">
+              <span class="goal-name">{{ g.name }}</span>
+              <span>
+                <span class="goal-meta">{{ g.symbol }}{{ "{:,.2f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}</span>
+                <span class="goal-pct {{ 'done' if g.done else '' }}">{{ g.pct }}%{% if g.done %} ✓{% endif %}</span>
+                {% if g.eta is defined and g.eta %}
+                <span class="goal-eta {{ 'done' if g.eta == 'achieved' else ('bad' if g.eta == 'not on track' else '') }}">{{ g.eta }}</span>
+                {% endif %}
+              </span>
+            </div>
+            <div class="progress-track"><div class="progress-fill {{ 'done' if g.done else '' }}" style="width:{{ g.pct }}%"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      {# ══════════════════ ISA ══════════════════ #}
+      <div id="tab-isa" class="tab-pane{{ '' if active_tab == 'isa' else ' hidden' }}">
+        <div class="page-title">Freetrade ISA</div>
+
+        {% if isa_summary %}
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Current value</div>
+            <div class="stat-value">£{{ "{:,.0f}".format(isa_summary.current) }}</div>
+            <div class="stat-sub">Freetrade ISA</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Return since {{ isa_summary.first_date }}</div>
+            <div class="stat-value {{ 'stat-up' if isa_summary.up else 'stat-down' }}">{{ isa_summary.pct }}</div>
+            <div class="stat-sub">
+              {% if isa_summary.pct != "—" %}{{ "+" if isa_summary.change >= 0 else "−" }}£{{ "{:,.0f}".format(isa_summary.change | abs) }} absolute{% else %}add a second entry to see growth{% endif %}
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">First recorded</div>
+            <div class="stat-value">£{{ "{:,.0f}".format(isa_summary.first) }}</div>
+            <div class="stat-sub">{{ isa_summary.first_date }}</div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+          <h2>Freetrade ISA over time</h2>
+          {% if entry_count >= 2 %}
+            <div class="chart-box chart-box--md"><canvas id="chart-isa"></canvas></div>
+          {% else %}
+            <p class="no-data">Chart appears once you have two or more entries.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {# ══════════════════ CASH FLOW ══════════════════ #}
+      <div id="tab-cashflow" class="tab-pane{{ '' if active_tab == 'cashflow' else ' hidden' }}">
+        <div class="page-title">Cash Flow</div>
+
+        <div class="card">
+          <h2>Monthly split</h2>
+          {% if cashflow.income or cashflow.outflows %}
+            <div class="cf-plot-wrap"><div id="cf-plot"></div></div>
+            <p class="cf-caption">
+              Total in <strong>€{{ "{:,.0f}".format(cashflow.total_in) }}</strong> ·
+              total allocated <strong>€{{ "{:,.0f}".format(cashflow.total_out) }}</strong>
+              {% if cashflow.gap != 0 %}
+                · <span class="cf-gap">{{ "shortfall" if cashflow.gap < 0 else "unallocated" }} of €{{ "{:,.0f}".format(cashflow.gap | abs) }}</span>
+              {% endif %}.
+            </p>
+          {% else %}
+            <p class="no-data">No cash flow configured yet — add entries to <code>data/cashflow.json</code>.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {# ══════════════════ ALL ENTRIES ══════════════════ #}
+      <div id="tab-entries" class="tab-pane{{ '' if active_tab == 'entries' else ' hidden' }}">
+        <div class="page-title">All Entries</div>
+        <div class="page-subtitle">{{ entry_count }} entr{{ "y" if entry_count == 1 else "ies" }}{% if first_date %} · since {{ first_date }}{% endif %}</div>
+
+        {% if since_first %}
+        <div class="card">
+          <h2>Growth since {{ first_date }}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account</th><th>First</th><th>Latest</th><th>Change</th></tr></thead>
+              <tbody>
+                {% for r in since_first %}
+                <tr>
+                  <td>{{ r.name }}</td>
+                  <td style="color:var(--text-faint)">{{ r.symbol }}{{ "{:,.2f}".format(r.first) }}</td>
+                  <td>{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</td>
+                  <td style="font-weight:700;color:{{ 'var(--up)' if r.up else 'var(--down)' }}">{{ r.pct }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+          <h2>All entries</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Freetrade ISA</th><th>Spring</th><th>Zopa</th>
+                  <th>Revolut (EUR)</th><th>Car pot (EUR)</th><th>Emerg. fund (EUR)</th><th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for e in entries %}
+                <tr>
+                  <td>{{ e["submitted_at"][:10] }}</td>
+                  <td>£{{ "{:,.2f}".format(e["freetrade_isa_gbp"]) }}</td>
+                  <td>£{{ "{:,.2f}".format(e["revolut_savings_gbp"]) }}</td>
+                  <td>£{{ "{:,.2f}".format(e["zopa_gbp"]) }}</td>
+                  <td>€{{ "{:,.2f}".format(e["revolut_savings_eur"]) }}</td>
+                  <td>€{{ "{:,.2f}".format(e["revolut_car_eur"]) }}</td>
+                  <td>€{{ "{:,.2f}".format(e["trade_republic_eur"]) }}</td>
+                  <td class="total-cell">£{{ "{:,.2f}".format(e["total_gbp"]) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {# ══════════════════ ADD ENTRY ══════════════════ #}
+      <div id="tab-add" class="tab-pane{{ '' if active_tab == 'add' else ' hidden' }}">
+        <div class="page-title">Add Entry</div>
+
+        <div class="card form-card">
+          <form method="POST" action="/submit">
+            <div class="section-label">GBP accounts</div>
+            <div class="field">
+              <label>Freetrade ISA <span class="currency-badge">GBP</span></label>
+              <input type="number" name="freetrade_isa_gbp" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="field">
+              <label>Spring savings account <span class="currency-badge">GBP</span></label>
+              <input type="number" name="revolut_savings_gbp" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="field">
+              <label>Zopa savings account <span class="currency-badge">GBP</span></label>
+              <input type="number" name="zopa_gbp" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+
+            <div class="section-label">EUR accounts</div>
+            <div class="field">
+              <label>Revolut savings pot <span class="currency-badge eur">EUR</span></label>
+              <input type="number" name="revolut_savings_eur" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="field">
+              <label>Revolut car pot <span class="currency-badge eur">EUR</span></label>
+              <input type="number" name="revolut_car_eur" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+            <div class="field">
+              <label>Trade Republic emergency fund <span class="currency-badge eur">EUR</span></label>
+              <input type="number" name="trade_republic_eur" step="0.01" min="0" placeholder="0.00" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit &amp; send report →</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>
+/* ── Sidebar nav switching ── */
+document.querySelectorAll('.nav-item').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.add('hidden'); });
+    document.querySelectorAll('.nav-item').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    btn.classList.add('active');
+    // Plotly can't size a chart into a display:none container, so (re)draw
+    // the Sankey only once its pane is actually visible.
+    if (btn.dataset.tab === 'cashflow') renderCashflowPlot();
+  });
+});
+
+/* ── Chart data from server ── */
+const D = {{ chart_data_json | safe }};
+
+function fmtGbp(v) { return '£' + Math.round(v).toLocaleString('en-GB'); }
+
+function ds(label, data, color, extra) {
+  return Object.assign({
+    label: label, data: data, borderColor: color, backgroundColor: color,
+    borderWidth: 1.8, pointRadius: 3, pointHoverRadius: 6, pointBorderWidth: 0,
+    pointBackgroundColor: color, tension: 0.35, fill: false,
+  }, extra || {});
+}
+
+const crosshair = {
+  id: 'crosshair',
+  afterDraw: function(chart) {
+    if (!chart.tooltip || !chart.tooltip._active || !chart.tooltip._active.length) return;
+    var ctx = chart.ctx, x = chart.tooltip._active[0].element.x, yScale = chart.scales.y;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x, yScale.top); ctx.lineTo(x, yScale.bottom);
+    ctx.lineWidth = 1; ctx.strokeStyle = '#e2e8f0'; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.restore();
+  }
+};
+
+var LINE_OPTS = {
+  responsive: true, maintainAspectRatio: true, aspectRatio: 2.8,
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: { labels: { boxWidth: 8, boxHeight: 8, padding: 16, font: { size: 11 }, color: '#6b7280', usePointStyle: true, pointStyle: 'circle' } },
+    tooltip: {
+      backgroundColor: '#0f172a', titleColor: '#94a3b8', titleFont: { size: 11, weight: '400' },
+      bodyColor: '#e2e8f0', bodyFont: { size: 12 }, padding: 12, cornerRadius: 8, displayColors: true,
+      boxWidth: 8, boxHeight: 8, usePointStyle: true,
+      callbacks: { label: function(ctx) { return '  ' + ctx.dataset.label + ':  ' + fmtGbp(ctx.parsed.y); } }
+    }
+  },
+  scales: {
+    x: { grid: { display: false }, ticks: { color: '#9aa0ab', font: { size: 11 }, maxRotation: 20 }, border: { display: false } },
+    y: { grid: { color: '#f1f2f5' }, ticks: { color: '#9aa0ab', font: { size: 11 }, callback: function(v) { return fmtGbp(v); } }, border: { display: false } }
+  }
+};
+
+function mergeOpts(base, extra) {
+  var result = JSON.parse(JSON.stringify(base));
+  for (var k in extra) { result[k] = extra[k]; }
+  return result;
+}
+
+function linReg(ys) {
+  var n = ys.length, sx=0, sy=0, sxy=0, sxx=0;
+  ys.forEach(function(y,i){ sx+=i; sy+=y; sxy+=i*y; sxx+=i*i; });
+  var m = (n*sxy - sx*sy) / (n*sxx - sx*sx), b = (sy - m*sx) / n;
+  return ys.map(function(_,i){ return Math.round((m*i+b)*100)/100; });
+}
+
+if (D.dates && D.dates.length >= 1) {
+
+/* ── Hero sparkline ── */
+(function() {
+  var el = document.getElementById('chart-hero-spark');
+  if (!el || !D.total_gbp || D.total_gbp.length < 2) { if (el) el.style.display = 'none'; return; }
+  new Chart(el, {
+    type: 'line',
+    data: { labels: D.dates, datasets: [{
+      data: D.total_gbp, borderColor: 'rgba(255,255,255,0.95)', borderWidth: 2,
+      pointRadius: 0, tension: 0.35, fill: true,
+      backgroundColor: 'rgba(255,255,255,0.14)',
+    }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      scales: { x: { display: false }, y: { display: false } },
+      elements: { line: { borderJoinStyle: 'round' } },
+    }
+  });
+})();
+
+/* ── House chart style, picked from the gallery: #1 (gradient area) + #7
+   (emphasised endpoints), combined. Applied to every headline line chart. ── */
+var HOUSE_BLUE = '#2a78d6';
+function houseGradient(ctx) {
+  var c = ctx.chart.ctx;
+  var g = c.createLinearGradient(0, 0, 0, ctx.chart.height || 220);
+  g.addColorStop(0, 'rgba(42,120,214,0.28)');
+  g.addColorStop(1, 'rgba(42,120,214,0.02)');
+  return g;
+}
+function houseEndpointRadius(ctx) {
+  // Uses the dataset's own array length, not the shared labels array — some
+  // charts (Savings, with its projection) pad labels beyond the real data.
+  var n = ctx.dataset.data.length;
+  return (ctx.dataIndex === 0 || ctx.dataIndex === n - 1) ? 5 : 0;
+}
+function houseLineDataset(label, data, extra) {
+  return Object.assign({
+    label: label, data: data, borderColor: HOUSE_BLUE, backgroundColor: houseGradient,
+    borderWidth: 2, tension: 0.35, fill: true,
+    pointRadius: houseEndpointRadius, pointHoverRadius: 6,
+    pointBackgroundColor: HOUSE_BLUE, pointBorderColor: '#fff', pointBorderWidth: 1.5,
+  }, extra || {});
+}
+
+/* ── Total wealth chart (Overview) — kept deliberately simple ── */
+if (D.dates.length >= 2) {
+  new Chart(document.getElementById('chart-total-wealth'), {
+    type: 'line', plugins: [crosshair],
+    data: { labels: D.dates, datasets: [ houseLineDataset('Total wealth', D.total_gbp) ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: LINE_OPTS.plugins.tooltip },
+      scales: LINE_OPTS.scales,
+    },
+  });
+}
+
+/* ── Savings line chart (with projection) ── */
+if (D.dates.length >= 2) {
+  new Chart(document.getElementById('chart-savings'), {
+    type: 'line', plugins: [crosshair],
+    data: { labels: D.dates_all || D.dates, datasets: [
+      ds('Spring',              D.revolut_gbp,    '#2563eb'),
+      ds('Zopa',                D.zopa,           '#0891b2'),
+      ds('Revolut sav. (EUR)',  D.revolut_eur,    '#7c3aed'),
+      ds('Revolut car (EUR)',   D.car_eur,        '#d97706'),
+      ds('Emergency Fund',      D.emergency,      '#059669'),
+      houseLineDataset('Total savings', D.savings_total, { fill: false, borderWidth: 2.5 }),
+      ds('Projected', D.proj_savings_total || [], '#9aa0ab', {
+        borderDash: [5, 4], borderWidth: 1.5, borderColor: '#9aa0ab', backgroundColor: '#9aa0ab',
+        pointRadius: 3.5, pointBorderWidth: 1.5, pointBackgroundColor: 'white', pointBorderColor: '#9aa0ab',
+      }),
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: LINE_OPTS.plugins,
+      scales: LINE_OPTS.scales,
+    },
+  });
+}
+
+/* ── Savings momentum chart ── */
+if (D.pd_savings_total && D.pd_savings_total.length >= 2) {
+  (function() {
+    var rateEl = document.getElementById('chart-savings-rate');
+    if (!rateEl) return;
+    var rateData = D.pd_savings_total, trend = linReg(rateData);
+    new Chart(rateEl, {
+      type: 'bar',
+      data: { labels: D.period_labels, datasets: [
+        { data: rateData, backgroundColor: rateData.map(function(v, i) {
+            var isLast = i === rateData.length - 1;
+            return (v >= 0 ? '#059669' : '#ef4444') + (isLast ? 'dd' : '88');
+          }), borderRadius: 4, borderSkipped: false, categoryPercentage: 0.45 },
+        { type: 'line', label: '__trend', data: trend, borderColor: '#4f46e5', borderWidth: 1.8, borderDash: [5, 3], pointRadius: 0, fill: false }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: true, aspectRatio: 3.8,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a', titleColor: '#94a3b8', titleFont: { size: 11, weight: '400' },
+            bodyColor: '#e2e8f0', bodyFont: { size: 12 }, padding: 12, cornerRadius: 8, displayColors: false,
+            filter: function(item) { return item.datasetIndex === 0; },
+            callbacks: {
+              title: function(items) { return D.period_labels[items[0].dataIndex]; },
+              label: function(ctx) { var v = ctx.parsed.y; return '  total savings  ' + (v>=0?'+':'−') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); },
+              afterBody: function(items) {
+                var i = items[0].dataIndex, t = trend[i], sign = t >= 0 ? '+' : '−';
+                return ['  trend line  ' + sign + '£' + Math.abs(Math.round(t)).toLocaleString('en-GB')];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#9aa0ab', font: { size: 11 } }, border: { display: false } },
+          y: { grid: { color: '#f8fafc' }, ticks: { color: '#9aa0ab', font: { size: 11 },
+               callback: function(v) { return (v>=0?'':'-') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); } }, border: { display: false } }
+        }
+      }
+    });
+  })();
+}
+
+/* ── Allocation doughnut ── */
+(function() {
+  var doughnutCenter = {
+    id: 'doughnutCenter',
+    beforeDraw: function(chart) {
+      if (chart.config.type !== 'doughnut') return;
+      var ca = chart.chartArea, cx = (ca.left + ca.right) / 2, cy = (ca.top + ca.bottom) / 2;
+      var total = chart.data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
+      var ctx = chart.ctx;
+      ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillStyle = '#14171f';
+      ctx.fillText(fmtGbp(total), cx, cy - 9);
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillStyle = '#9aa0ab';
+      ctx.fillText('total', cx, cy + 10); ctx.restore();
+    }
+  };
+  var allocEl = document.getElementById('chart-alloc');
+  if (allocEl) {
+    new Chart(allocEl, {
+      type: 'doughnut', plugins: [doughnutCenter],
+      data: { labels: D.alloc_labels, datasets: [{ data: D.alloc_values,
+        backgroundColor: ['#4f46e5', '#0891b2', '#7c3aed', '#d97706', '#059669'], borderWidth: 0, hoverOffset: 6 }] },
+      options: {
+        responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, cutout: '68%',
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, padding: 12, font: { size: 11 }, color: '#6b7280', usePointStyle: true, pointStyle: 'circle' } },
+          tooltip: {
+            backgroundColor: '#0f172a', titleColor: '#94a3b8', bodyColor: '#e2e8f0', padding: 10, cornerRadius: 8,
+            callbacks: { label: function(ctx) {
+              var total = ctx.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+              var pct = ((ctx.parsed / total) * 100).toFixed(1);
+              return '  ' + fmtGbp(ctx.parsed) + '  (' + pct + '%)';
+            } }
+          }
+        }
+      }
+    });
+  }
+})();
+
+/* ── ISA chart ── */
+if (D.dates.length >= 2) {
+  new Chart(document.getElementById('chart-isa'), {
+    type: 'line', plugins: [crosshair],
+    data: { labels: D.dates, datasets: [ houseLineDataset('Freetrade ISA', D.isa) ] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: LINE_OPTS.plugins.tooltip },
+      scales: LINE_OPTS.scales,
+    },
+  });
+}
+
+/* ── Period-change bar charts ── */
+if (D.period_labels && D.period_labels.length >= 1) {
+  var PD_ACCOUNTS = [
+    { id: 'chart-pd-revolut-gbp', data: D.pd_revolut_gbp, color: '#2563eb' },
+    { id: 'chart-pd-zopa',        data: D.pd_zopa,        color: '#0891b2' },
+    { id: 'chart-pd-revolut-eur', data: D.pd_revolut_eur, color: '#7c3aed' },
+    { id: 'chart-pd-car-eur',     data: D.pd_car_eur,     color: '#d97706' },
+    { id: 'chart-pd-emergency',   data: D.pd_emergency,   color: '#059669' },
+    { id: 'chart-pd-total',       data: D.pd_savings_total, color: '#1e293b' },
+  ];
+  PD_ACCOUNTS.forEach(function(acc) {
+    var el = document.getElementById(acc.id);
+    if (!el || !acc.data || !acc.data.length) return;
+    var sum = acc.data.reduce(function(a, b) { return a + b; }, 0), avg = sum / acc.data.length;
+    var avgArr = acc.data.map(function() { return Math.round(avg * 100) / 100; });
+    new Chart(el, {
+      type: 'bar',
+      data: { labels: D.period_short, datasets: [
+        { data: acc.data, backgroundColor: acc.data.map(function(v, i) {
+            var base = v >= 0 ? acc.color : '#ef4444';
+            return base + (i === acc.data.length - 1 ? 'dd' : '66');
+          }), borderRadius: 3, borderSkipped: false, categoryPercentage: 0.55 },
+        { type: 'line', label: '__avg', data: avgArr, borderColor: '#cbd5e1', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0, fill: false }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: true, aspectRatio: 2.1,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a', titleColor: '#94a3b8', titleFont: { size: 11, weight: '400' },
+            bodyColor: '#e2e8f0', bodyFont: { size: 12 }, padding: 12, cornerRadius: 8, displayColors: false,
+            filter: function(item) { return item.datasetIndex === 0; },
+            callbacks: {
+              title: function(items) { return D.period_labels[items[0].dataIndex]; },
+              label: function(ctx) { var v = ctx.parsed.y, sign = v >= 0 ? '+' : '−'; return '  ' + sign + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); },
+              afterBody: function(items) {
+                var v = items[0].parsed.y, diff = v - avg, avgSign = avg >= 0 ? '+' : '−', diffSign = diff >= 0 ? '+' : '−';
+                return ['  avg ' + avgSign + '£' + Math.abs(Math.round(avg)).toLocaleString('en-GB') + '   (' + diffSign + '£' + Math.abs(Math.round(diff)).toLocaleString('en-GB') + ' vs avg)'];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#9aa0ab', font: { size: 10 }, maxRotation: 0 }, border: { display: false } },
+          y: { grid: { color: '#f8fafc' }, ticks: { color: '#9aa0ab', font: { size: 10 },
+               callback: function(v) { var s = v >= 0 ? '' : '−'; return s + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); } }, border: { display: false } }
+        }
+      }
+    });
+  });
+}
+
+} /* end if D.dates */
+
+/* ── Cash flow diagram — a real Sankey, via Plotly.js. Node/link layout
+   (which sources feed the merge node, which buckets split further) is
+   computed server-side in cashflow.py; this just hands it to Plotly. ── */
+var SK = {{ sankey_json | safe }};
+var cashflowPlotted = false;
+function renderCashflowPlot() {
+  var el = document.getElementById('cf-plot');
+  if (!el || !SK.labels.length || typeof Plotly === 'undefined') return;
+  Plotly.newPlot(el, [{
+    type: 'sankey',
+    orientation: 'h',
+    arrangement: 'snap',
+    node: {
+      pad: 16,
+      thickness: 14,
+      line: { width: 0 },
+      label: SK.labels,
+      color: SK.colors,
+      hovertemplate: '%{label}<br>€%{value:,.0f}<extra></extra>',
+    },
+    link: {
+      source: SK.source,
+      target: SK.target,
+      value: SK.value,
+      color: SK.link_colors,
+      hovertemplate: '€%{value:,.0f}<extra></extra>',
+    },
+  }], {
+    font: { family: '-apple-system, BlinkMacSystemFont, sans-serif', size: 12, color: '#14171f' },
+    margin: { l: 10, r: 10, t: 10, b: 10 },
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+  }, {
+    responsive: true,
+    displayModeBar: false,
+  });
+  cashflowPlotted = true;
+}
+// Draw immediately if Cash Flow is the tab shown on load (e.g. a direct
+// link with ?tab=cashflow); otherwise the nav click handler draws it lazily,
+// since Plotly can't size a chart into a display:none container.
+if (!document.getElementById('tab-cashflow').classList.contains('hidden')) {
+  renderCashflowPlot();
+}
+</script>
+</body>
+</html>

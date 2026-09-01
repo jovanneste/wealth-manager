@@ -7,6 +7,7 @@ from report import build_report_html
 from email_utils import send_report
 import json
 from goals import get_goals
+from cashflow import load_cashflow, build_sankey
 
 load_dotenv()
 
@@ -20,8 +21,32 @@ def setup():
 
 
 @app.route("/")
-def index():
-    return render_template("form.html")
+def dashboard():
+    entries = list(get_all_entries())
+    first_date = _fmt_date(entries[0]["submitted_at"]) if entries else None
+    cf = load_cashflow()
+
+    return render_template("dashboard.html",
+        entries=reversed(entries),
+        entry_count=len(entries),
+        first_date=first_date,
+        overview=_overview_summary(entries),
+        savings_growth=_savings_growth(entries),
+        savings_summary=_savings_summary(entries),
+        goals=_add_goal_etas(get_goals(entries[-1]), entries) if entries else None,
+        isa_summary=_isa_summary(entries),
+        since_first=_since_first(entries),
+        chart_data_json=json.dumps(_build_chart_data(entries)),
+        cashflow=cf,
+        cashflow_json=json.dumps(cf),
+        sankey_json=json.dumps(build_sankey(cf)),
+        active_tab=request.args.get("tab", "overview"),
+    )
+
+
+@app.route("/history")
+def history_redirect():
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/submit", methods=["POST"])
@@ -37,7 +62,7 @@ def submit():
         }
     except (KeyError, ValueError):
         flash("All fields are required and must be numbers.", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("dashboard", tab="add"))
 
     rate = get_eur_to_gbp()
     form["eur_to_gbp_rate"] = rate
@@ -63,33 +88,35 @@ def submit():
             "error"
         )
 
-    return redirect(url_for("index"))
-
-
-@app.route("/history")
-def history():
-    entries = list(get_all_entries())
-    first_date = _fmt_date(entries[0]["submitted_at"]) if entries else None
-    _budget = _budget_data(entries)
-
-    return render_template("history.html",
-        entries=reversed(entries),
-        entry_count=len(entries),
-        first_date=first_date,
-        savings_growth=_savings_growth(entries),
-        savings_summary=_savings_summary(entries),
-        goals=_add_goal_etas(get_goals(entries[-1]), entries) if entries else None,
-        isa_summary=_isa_summary(entries),
-        since_first=_since_first(entries),
-        chart_data_json=json.dumps(_build_chart_data(entries)),
-        budget=_budget,
-        budget_data_json=json.dumps(_budget),
-    )
+    return redirect(url_for("dashboard", tab="add"))
 
 
 def _fmt_date(date_str: str) -> str:
     from datetime import datetime
     return datetime.strptime(date_str[:10], "%Y-%m-%d").strftime("%d %b %Y")
+
+
+def _overview_summary(entries: list) -> dict | None:
+    if not entries:
+        return None
+    latest = entries[-1]
+    prev = entries[-2] if len(entries) >= 2 else None
+    change = round(latest["total_gbp"] - prev["total_gbp"], 2) if prev else None
+    if prev and prev["total_gbp"]:
+        p = round(change / prev["total_gbp"] * 100, 1)
+        pct = f"{'+' if p >= 0 else ''}{p:.1f}%"
+        up = p >= 0
+    else:
+        pct, up = "—", True
+    return {
+        "current": latest["total_gbp"],
+        "change": change,
+        "pct": pct,
+        "up": up,
+        "count": len(entries),
+        "first_date": _fmt_date(entries[0]["submitted_at"]),
+        "last_date": _fmt_date(latest["submitted_at"]),
+    }
 
 
 def _savings_summary(entries: list) -> dict | None:
@@ -152,7 +179,7 @@ def _savings_growth(entries: list) -> list[dict] | None:
         }
 
     rows = [
-        make_row("Revolut savings (GBP)", "£", "revolut_savings_gbp", "gbp"),
+        make_row("Spring",                "£", "revolut_savings_gbp", "gbp"),
         make_row("Zopa",                  "£", "zopa_gbp",            "gbp"),
         make_row("Revolut savings (EUR)", "€", "revolut_savings_eur", "eur"),
         make_row("Revolut car (EUR)",     "€", "revolut_car_eur",     "eur"),
@@ -182,7 +209,7 @@ def _add_goal_etas(goals: list, entries: list) -> list:
     avg_days = (dates[-1] - dates[0]).days / n
     key_map = {
         "Emergency Fund":        "trade_republic_eur",
-        "Revolut savings (GBP)": "revolut_savings_gbp",
+        "Spring":                "revolut_savings_gbp",
         "Revolut savings (EUR)": "revolut_savings_eur",
     }
     for g in goals:
@@ -227,7 +254,7 @@ def _build_chart_data(entries: list) -> dict:
         "isa":           [e["freetrade_isa_gbp"] for e in entries],
         "total_gbp":     [e["total_gbp"] for e in entries],
         "ex_isa":        [round(e["total_gbp"] - e["freetrade_isa_gbp"], 2) for e in entries],
-        "alloc_labels":  ["Revolut (GBP)", "Zopa", "Revolut sav. (EUR)", "Revolut car (EUR)", "Emergency Fund"],
+        "alloc_labels":  ["Spring", "Zopa", "Revolut sav. (EUR)", "Revolut car (EUR)", "Emergency Fund"],
         "alloc_values":  [
             latest["revolut_savings_gbp"],
             latest["zopa_gbp"],
@@ -280,73 +307,6 @@ def _build_chart_data(entries: list) -> dict:
     return result
 
 
-def _safe_float(val) -> float | None:
-    try:
-        return float(val) if val is not None else None
-    except (ValueError, TypeError):
-        return None
-
-
-def _budget_data(entries: list) -> dict:
-    from datetime import datetime
-    take_home = _safe_float(os.getenv("MONTHLY_TAKE_HOME_GBP"))
-    spending_budget = _safe_float(os.getenv("MONTHLY_SPENDING_BUDGET_GBP")) or 600.0
-
-    result: dict = {
-        "take_home": take_home,
-        "spending_budget": spending_budget,
-        "configured": bool(take_home and take_home > 0),
-        "period_labels": [],
-        "period_monthly_savings": [],
-        "avg_monthly_savings": None,
-    }
-
-    if len(entries) < 2:
-        return result
-
-    periods = []
-    for i in range(1, len(entries)):
-        prev, curr = entries[i - 1], entries[i]
-        d1 = datetime.strptime(prev["submitted_at"][:10], "%Y-%m-%d")
-        d2 = datetime.strptime(curr["submitted_at"][:10], "%Y-%m-%d")
-        days = max((d2 - d1).days, 1)
-        ex_isa_curr = curr["total_gbp"] - curr["freetrade_isa_gbp"]
-        ex_isa_prev = prev["total_gbp"] - prev["freetrade_isa_gbp"]
-        savings_change = round(ex_isa_curr - ex_isa_prev, 2)
-        monthly_savings = round(savings_change * 30 / days, 2)
-        periods.append({"label": d2.strftime("%d %b '%y"), "monthly_savings": monthly_savings})
-
-    avg = round(sum(p["monthly_savings"] for p in periods) / len(periods), 2)
-    result["period_labels"] = [p["label"] for p in periods]
-    result["period_monthly_savings"] = [p["monthly_savings"] for p in periods]
-    result["avg_monthly_savings"] = avg
-
-    if take_home and take_home > 0:
-        fixed_costs = _safe_float(os.getenv("MONTHLY_FIXED_COSTS_GBP")) or 0.0
-        implied_total = round(take_home - avg, 2)
-        implied_disc = round(implied_total - fixed_costs, 2) if fixed_costs else None
-        compare_to = implied_disc if implied_disc is not None else implied_total
-        shortfall = round(compare_to - spending_budget, 2)
-        rec = round((compare_to * 1.10) / 50) * 50
-        savings_pct = round(avg / take_home * 100, 1)
-        needs_pct   = round(fixed_costs / take_home * 100, 1) if fixed_costs else None
-        wants_pct   = round(implied_disc / take_home * 100, 1) if implied_disc is not None else None
-        result.update({
-            "implied_total_spending": implied_total,
-            "fixed_costs": fixed_costs if fixed_costs else None,
-            "implied_discretionary": implied_disc,
-            "budget_shortfall": shortfall,
-            "has_shortfall": shortfall > 0,
-            "surplus_amount": round(-shortfall, 2) if shortfall < 0 else 0,
-            "savings_rate_pct": savings_pct,
-            "needs_pct": needs_pct,
-            "wants_pct": wants_pct,
-            "recommended_budget": rec,
-        })
-
-    return result
-
-
 def _since_first(entries: list) -> list[dict] | None:
     if len(entries) < 2:
         return None
@@ -366,7 +326,7 @@ def _since_first(entries: list) -> list[dict] | None:
 
     rows = [
         ("Freetrade ISA",           "£", latest["freetrade_isa_gbp"],    first["freetrade_isa_gbp"]),
-        ("Revolut savings (GBP)",   "£", latest["revolut_savings_gbp"],  first["revolut_savings_gbp"]),
+        ("Spring",                  "£", latest["revolut_savings_gbp"],  first["revolut_savings_gbp"]),
         ("Zopa savings",            "£", latest["zopa_gbp"],             first["zopa_gbp"]),
         ("Revolut savings (EUR)",   "€", latest["revolut_savings_eur"],  first["revolut_savings_eur"]),
         ("Revolut car pot (EUR)",   "€", latest["revolut_car_eur"],      first["revolut_car_eur"]),

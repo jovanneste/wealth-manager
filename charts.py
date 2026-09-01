@@ -61,7 +61,7 @@ def savings_over_time_chart(entries) -> str:
     dates = [_parse_date(e) for e in entries]
 
     series = [
-        ("Revolut (GBP)",      [e["revolut_savings_gbp"] for e in entries],                              "#2563eb"),
+        ("Spring",             [e["revolut_savings_gbp"] for e in entries],                              "#2563eb"),
         ("Zopa",               [e["zopa_gbp"] for e in entries],                                         "#0891b2"),
         ("Revolut sav. (EUR)", [e["revolut_savings_eur"] * e["eur_to_gbp_rate"] for e in entries],       "#7c3aed"),
         ("Revolut car (EUR)",  [e["revolut_car_eur"]     * e["eur_to_gbp_rate"] for e in entries],       "#d97706"),
@@ -118,7 +118,7 @@ def isa_over_time_chart(entries) -> str:
 def savings_pie_chart(entry) -> str:
     rate = entry["eur_to_gbp_rate"]
     accounts = [
-        {"name": "Revolut (GBP)",      "gbp": entry["revolut_savings_gbp"]},
+        {"name": "Spring",             "gbp": entry["revolut_savings_gbp"]},
         {"name": "Zopa",               "gbp": entry["zopa_gbp"]},
         {"name": "Revolut sav. (EUR)", "gbp": entry["revolut_savings_eur"] * rate},
         {"name": "Revolut car (EUR)",  "gbp": entry["revolut_car_eur"] * rate},
