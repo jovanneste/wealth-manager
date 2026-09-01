@@ -95,6 +95,9 @@
       <div class="total-box">
         <div>
           <div class="label">Total wealth</div>
+          <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">
+            excl. ISA: <strong style="color:#059669;">£{{ "{:,.2f}".format(total_ex_isa) }}</strong>
+          </div>
           {% if total_change is not none %}
             {% if total_change > 0 %}
               <div class="change up">▲ £{{ "%.2f"|format(total_change) }} vs last entry</div>

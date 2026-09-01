@@ -8,59 +8,356 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f1f5f9; min-height: 100vh; padding: 24px;
+      background: #f8fafc; min-height: 100vh; padding: 28px 24px;
       color: #1e293b;
     }
-    .container { max-width: 860px; margin: auto; }
-    h1 { font-size: 1.5rem; margin-bottom: 4px; }
-    .subtitle { color: #64748b; font-size: 0.9rem; margin-bottom: 28px; }
-    a.back { color: #2563eb; text-decoration: none; font-size: 0.9rem;
-             display: inline-block; margin-bottom: 20px; }
+    .container { max-width: 940px; margin: auto; }
+
+    a.back { color: #2563eb; text-decoration: none; font-size: 0.88rem;
+             display: inline-block; margin-bottom: 18px; letter-spacing: 0.01em; }
     a.back:hover { text-decoration: underline; }
+    h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: 3px; letter-spacing: -0.02em; }
+    .subtitle { color: #94a3b8; font-size: 0.83rem; margin-bottom: 24px; letter-spacing: 0.01em; }
 
-    .card { background: white; border-radius: 12px; padding: 24px 28px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 24px; }
-    .card h2 { font-size: 1rem; font-weight: 700; margin-bottom: 16px;
-               color: #334155; }
+    /* ── Tabs ── */
+    .tabs-nav {
+      display: flex; gap: 2px; background: #f1f5f9;
+      border-radius: 8px; padding: 3px;
+      margin-bottom: 24px; width: fit-content;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-btn {
+      background: none; border: none; padding: 7px 22px;
+      border-radius: 6px; font-size: 0.85rem; font-weight: 500;
+      color: #64748b; cursor: pointer; transition: all 0.12s;
+      letter-spacing: 0.01em;
+    }
+    .tab-btn:hover:not(.active) { color: #334155; }
+    .tab-btn.active { background: white; color: #1e293b; font-weight: 600;
+                      box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .tab-pane.hidden { display: none; }
 
-    /* Goals */
-    .goal { margin-bottom: 18px; }
-    .goal:last-child { margin-bottom: 0; }
-    .goal-header { display: flex; justify-content: space-between;
-                   align-items: baseline; margin-bottom: 6px; }
-    .goal-name { font-size: 0.9rem; font-weight: 500; }
-    .goal-values { font-size: 0.82rem; color: #64748b; }
-    .goal-pct { font-size: 0.82rem; font-weight: 700; margin-left: 10px; }
-    .goal-pct.done { color: #16a34a; }
-    .progress-track { background: #e2e8f0; border-radius: 99px; height: 10px;
-                      overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: 99px;
-                     background: linear-gradient(90deg, #2563eb, #60a5fa);
-                     transition: width 0.4s ease; }
-    .progress-fill.done { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    /* ── Cards ── */
+    .card {
+      background: white; border-radius: 10px; padding: 22px 24px;
+      border: 1px solid #e2e8f0; margin-bottom: 16px;
+    }
+    .card h2 {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 18px;
+    }
 
-    /* Chart */
-    .chart-img { width: 100%; border-radius: 8px; }
+    /* ── Stat cards ── */
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: white; border-radius: 10px; padding: 18px 20px;
+      border: 1px solid #e2e8f0;
+    }
+    .stat-label {
+      font-size: 0.69rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #94a3b8; margin-bottom: 8px;
+    }
+    .stat-value { font-size: 1.55rem; font-weight: 700; color: #1e293b;
+                  margin-bottom: 4px; line-height: 1.1; letter-spacing: -0.02em; }
+    .stat-sub   { font-size: 0.76rem; color: #94a3b8; }
+    .stat-up    { color: #16a34a !important; }
+    .stat-down  { color: #dc2626 !important; }
 
-    /* Table */
+    /* ── Two-column ── */
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 16px; align-items: start;
+    }
+    .two-col > .card { margin-bottom: 0; }
+
+    /* ── Tables ── */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    thead th { text-align: right; font-size: 0.72rem; font-weight: 700;
-               text-transform: uppercase; letter-spacing: 0.06em;
-               color: #94a3b8; padding: 0 8px 10px; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    thead th {
+      text-align: right; font-size: 0.67rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: #cbd5e1; padding: 0 8px 10px; white-space: nowrap;
+    }
     thead th:first-child { text-align: left; }
-    tbody td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9;
-               text-align: right; white-space: nowrap; }
+    tbody td {
+      padding: 9px 8px; border-bottom: 1px solid #f8fafc;
+      text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
     tbody td:first-child { text-align: left; color: #64748b; }
     tbody tr:last-child td { border-bottom: none; }
+    tr.total-row td {
+      font-weight: 700; color: #1e293b;
+      border-top: 1px solid #e2e8f0; border-bottom: none;
+      padding-top: 12px;
+    }
+    tr.total-row td:first-child { color: #1e293b; }
+    .up   { color: #16a34a; font-weight: 600; }
+    .down { color: #dc2626; font-weight: 600; }
     .total-cell { font-weight: 700; color: #2563eb; }
+
+    /* ── Goals ── */
+    .goal { margin-bottom: 16px; }
+    .goal:last-child { margin-bottom: 0; }
+    .goal-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+    .goal-name   { font-size: 0.85rem; font-weight: 500; color: #334155; }
+    .goal-meta   { font-size: 0.78rem; color: #94a3b8; }
+    .goal-pct    { font-size: 0.78rem; font-weight: 700; margin-left: 10px; color: #475569; }
+    .goal-pct.done { color: #16a34a; }
+    .progress-track { background: #f1f5f9; border-radius: 99px; height: 6px; overflow: hidden; }
+    .progress-fill  { height: 100%; border-radius: 99px;
+                      background: #2563eb; transition: width 0.4s ease; }
+    .progress-fill.done { background: #16a34a; }
+
+    /* ── Note box ── */
+    .note-box {
+      background: #fffbeb; border: 1px solid #fde68a;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 0.82rem; color: #92400e; margin-bottom: 16px;
+    }
+
+    /* ── No-data placeholder ── */
+    .no-data { color: #94a3b8; font-size: 0.85rem; padding: 8px 0; }
+
+    /* ── Goal ETA badge ── */
+    .goal-eta { font-size: 0.72rem; font-weight: 600; color: #2563eb;
+                background: #eff6ff; padding: 2px 8px; border-radius: 99px;
+                margin-left: 8px; letter-spacing: 0; vertical-align: middle; }
+    .goal-eta.bad { color: #dc2626; background: #fef2f2; }
+    .goal-eta.done { color: #16a34a; background: #f0fdf4; }
+
+    /* ── Period-change mini charts ── */
+    .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin-top: 4px; }
+    .pd-item-title {
+      font-size: 0.77rem; font-weight: 600; color: #475569;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 7px;
+    }
+    .pd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+    /* ── Needs / Wants / Savings bars ── */
+    .nws-row   { display:flex; align-items:center; gap:14px; margin-bottom:10px; }
+    .nws-label { font-size:0.76rem; font-weight:600; color:#64748b; width:86px; flex-shrink:0; }
+    .nws-bar   { flex:1; display:flex; border-radius:6px; overflow:hidden; height:30px; }
+    .nws-seg   {
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.72rem; font-weight:700; color:white;
+      overflow:hidden; white-space:nowrap; transition:width 0.35s ease;
+      min-width:0;
+    }
+    .nws-seg.needs    { background:#f59e0b; }
+    .nws-seg.wants    { background:#8b5cf6; }
+    .nws-seg.savings  { background:#10b981; }
+    .nws-seg.expenses { background:#cbd5e1; color:#64748b; }
+    .nws-legend {
+      display:flex; gap:20px; margin-top:14px;
+      font-size:0.78rem; color:#64748b; flex-wrap:wrap;
+    }
+    .nws-legend span { display:flex; align-items:center; gap:6px; }
+
+    /* ── Budget tab ── */
+    .budget-alert {
+      border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;
+      font-size: 0.87rem; line-height: 1.65; border: 1px solid;
+    }
+    .budget-alert.bad  { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
+    .budget-alert.good { background:#f0fdf4; border-color:#bbf7d0; color:#166534; }
+
+    .calc-row { display:flex; gap:24px; flex-wrap:wrap; margin-bottom:20px; }
+    .calc-field { display:flex; flex-direction:column; gap:8px; }
+    .calc-input-wrap {
+      display:flex; align-items:center; border:1px solid #e2e8f0;
+      border-radius:8px; overflow:hidden;
+    }
+    .calc-sym {
+      padding:0 10px; background:#f8fafc; color:#94a3b8;
+      font-size:0.9rem; font-weight:600; border-right:1px solid #e2e8f0;
+      line-height:38px;
+    }
+    .calc-input {
+      border:none; outline:none; padding:9px 12px;
+      font-size:0.95rem; font-weight:600; color:#1e293b;
+      width:130px; background:white;
+    }
+    .split-bar {
+      display:flex; border-radius:6px; overflow:hidden;
+      height:34px; margin-bottom:16px;
+    }
+    .split-savings {
+      background:#2563eb; display:flex; align-items:center;
+      justify-content:center; color:white; font-size:0.74rem;
+      font-weight:600; overflow:hidden; white-space:nowrap; transition:width 0.25s;
+      min-width:0;
+    }
+    .split-spending {
+      background:#f1f5f9; display:flex; align-items:center;
+      justify-content:center; color:#94a3b8; font-size:0.74rem;
+      font-weight:600; overflow:hidden; white-space:nowrap; transition:width 0.25s;
+      min-width:0;
+    }
+    .calc-results { display:flex; gap:12px; flex-wrap:wrap; }
+    .calc-result-card {
+      background:#f8fafc; border-radius:8px; padding:12px 16px;
+      border:1px solid #f1f5f9;
+    }
+    .calc-result-label {
+      font-size:0.67rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:0.08em; color:#94a3b8; margin-bottom:4px;
+    }
+    .calc-result-val { font-size:1.1rem; font-weight:700; color:#1e293b; }
+    .calc-result-sub { font-size:0.76rem; color:#94a3b8; margin-top:2px; }
+    .calc-result-val.good { color:#16a34a; }
+    .calc-result-val.bad  { color:#dc2626; }
+
+    @media (max-width: 620px) {
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .two-col   { grid-template-columns: 1fr; }
+      .tabs-nav  { width: 100%; }
+      .tab-btn   { flex: 1; padding: 7px 8px; font-size: 0.82rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <a class="back" href="/">← Back to form</a>
-    <h1>Wealth History</h1>
-    <p class="subtitle">All entries, most recent first.</p>
+<div class="container">
+  <a class="back" href="/">← back</a>
+  <h1>Wealth History</h1>
+  <p class="subtitle">
+    {{ entry_count }} entr{{ "y" if entry_count == 1 else "ies" }}
+    {% if first_date %}&nbsp;&middot;&nbsp;since {{ first_date }}{% endif %}
+  </p>
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" data-tab="savings">Savings</button>
+    <button class="tab-btn" data-tab="isa">ISA</button>
+    <button class="tab-btn" data-tab="overall">Overall</button>
+    <button class="tab-btn" data-tab="budget">Budget</button>
+  </div>
+
+
+  {# ══════════════════════════════════════
+     TAB 1 — SAVINGS (ex-ISA)
+     ══════════════════════════════════════ #}
+  <div id="tab-savings" class="tab-pane">
+
+    {% if savings_summary %}
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total savings</div>
+        <div class="stat-value">£{{ "{:,.0f}".format(savings_summary.current) }}</div>
+        <div class="stat-sub">excl. Freetrade ISA</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Growth since {{ savings_summary.first_date }}</div>
+        <div class="stat-value {{ 'stat-up' if savings_summary.up else 'stat-down' }}">
+          {{ savings_summary.pct }}
+        </div>
+        <div class="stat-sub">
+          {% if savings_summary.pct != "—" %}
+            {{ "+" if savings_summary.change >= 0 else "−" }}£{{ "{:,.0f}".format(savings_summary.change | abs) }} absolute
+          {% else %}add a second entry to see growth{% endif %}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Entries</div>
+        <div class="stat-value">{{ entry_count }}</div>
+        <div class="stat-sub">first: {{ first_date }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>Accounts over time</h2>
+      {% if entry_count >= 2 %}
+        <canvas id="chart-savings"></canvas>
+      {% else %}
+        <p class="no-data">Chart appears once you have two or more entries.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Savings momentum</h2>
+      {% if entry_count >= 2 %}
+      <canvas id="chart-savings-rate"></canvas>
+      {% else %}
+      <p class="no-data">Appears with two or more entries.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Changes between entries</h2>
+      {% if entry_count >= 2 %}
+      <div class="pd-grid">
+        <div>
+          <div class="pd-item-title"><span class="pd-dot" style="background:#2563eb"></span>Revolut (GBP)</div>
+          <canvas id="chart-pd-revolut-gbp"></canvas>
+        </div>
+        <div>
+          <div class="pd-item-title"><span class="pd-dot" style="background:#0891b2"></span>Zopa</div>
+          <canvas id="chart-pd-zopa"></canvas>
+        </div>
+        <div>
+          <div class="pd-item-title"><span class="pd-dot" style="background:#7c3aed"></span>Revolut sav. (EUR) <span style="font-weight:400;color:#94a3b8">£ equiv.</span></div>
+          <canvas id="chart-pd-revolut-eur"></canvas>
+        </div>
+        <div>
+          <div class="pd-item-title"><span class="pd-dot" style="background:#d97706"></span>Revolut car (EUR) <span style="font-weight:400;color:#94a3b8">£ equiv.</span></div>
+          <canvas id="chart-pd-car-eur"></canvas>
+        </div>
+        <div>
+          <div class="pd-item-title"><span class="pd-dot" style="background:#059669"></span>Emergency Fund (EUR) <span style="font-weight:400;color:#94a3b8">£ equiv.</span></div>
+          <canvas id="chart-pd-emergency"></canvas>
+        </div>
+        <div>
+          <div class="pd-item-title"><span class="pd-dot" style="background:#1e293b"></span>Total savings</div>
+          <canvas id="chart-pd-total"></canvas>
+        </div>
+      </div>
+      {% else %}
+      <p class="no-data">Appears with two or more entries.</p>
+      {% endif %}
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Current allocation</h2>
+        {% if entry_count >= 1 %}
+          <canvas id="chart-alloc"></canvas>
+        {% else %}
+          <p class="no-data">No data yet.</p>
+        {% endif %}
+      </div>
+
+      {% if savings_growth %}
+      <div class="card">
+        <h2>Growth since {{ first_date }}</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Now</th>
+                <th>Change</th>
+                <th>%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in savings_growth %}
+              <tr{% if r.is_total is defined and r.is_total %} class="total-row"{% endif %}>
+                <td>{{ r.name }}</td>
+                <td>{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</td>
+                <td class="{{ 'up' if r.up else 'down' }}">
+                  {{ "+" if r.up else "" }}{{ r.symbol }}{{ "{:,.2f}".format(r.change) }}
+                </td>
+                <td class="{{ 'up' if r.up else 'down' }}">{{ r.pct }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
 
     {% if goals %}
     <div class="card">
@@ -70,27 +367,108 @@
         <div class="goal-header">
           <span class="goal-name">{{ g.name }}</span>
           <span>
-            <span class="goal-values">{{ g.symbol }}{{ "{:,.2f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}</span>
+            <span class="goal-meta">{{ g.symbol }}{{ "{:,.2f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}</span>
             <span class="goal-pct {{ 'done' if g.done else '' }}">{{ g.pct }}%{% if g.done %} ✓{% endif %}</span>
+            {% if g.eta is defined and g.eta %}
+            <span class="goal-eta {{ 'done' if g.eta == 'achieved' else ('bad' if g.eta == 'not on track' else '') }}">{{ g.eta }}</span>
+            {% endif %}
           </span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill {{ 'done' if g.done else '' }}"
-               style="width: {{ g.pct }}%"></div>
+          <div class="progress-fill {{ 'done' if g.done else '' }}" style="width:{{ g.pct }}%"></div>
         </div>
       </div>
       {% endfor %}
     </div>
     {% endif %}
 
-    {% if chart %}
+  </div>{# /tab-savings #}
+
+
+  {# ══════════════════════════════════════
+     TAB 2 — ISA
+     ══════════════════════════════════════ #}
+  <div id="tab-isa" class="tab-pane hidden">
+
+    {% if isa_summary %}
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Current value</div>
+        <div class="stat-value">£{{ "{:,.0f}".format(isa_summary.current) }}</div>
+        <div class="stat-sub">Freetrade ISA</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Return since {{ isa_summary.first_date }}</div>
+        <div class="stat-value {{ 'stat-up' if isa_summary.up else 'stat-down' }}">
+          {{ isa_summary.pct }}
+        </div>
+        <div class="stat-sub">
+          {% if isa_summary.pct != "—" %}
+            {{ "+" if isa_summary.change >= 0 else "−" }}£{{ "{:,.0f}".format(isa_summary.change | abs) }} absolute
+          {% else %}add a second entry to see growth{% endif %}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">First recorded</div>
+        <div class="stat-value">£{{ "{:,.0f}".format(isa_summary.first) }}</div>
+        <div class="stat-sub">{{ isa_summary.first_date }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="note-box">
+      ISA value moves with markets — short-term swings are normal. Focus on the long-term trend.
+    </div>
+
+    <div class="card">
+      <h2>Freetrade ISA over time</h2>
+      {% if entry_count >= 2 %}
+        <canvas id="chart-isa"></canvas>
+      {% else %}
+        <p class="no-data">Chart appears once you have two or more entries.</p>
+      {% endif %}
+    </div>
+
+  </div>{# /tab-isa #}
+
+
+  {# ══════════════════════════════════════
+     TAB 3 — OVERALL
+     ══════════════════════════════════════ #}
+  <div id="tab-overall" class="tab-pane hidden">
+
     <div class="card">
       <h2>Total wealth over time</h2>
-      <img class="chart-img" src="data:image/png;base64,{{ chart }}" alt="Wealth over time">
+      {% if entry_count >= 2 %}
+        <canvas id="chart-overall"></canvas>
+      {% else %}
+        <p class="no-data">Chart appears once you have two or more entries.</p>
+      {% endif %}
     </div>
-    {% else %}
+
+    {% if since_first %}
     <div class="card">
-      <p style="color:#64748b;font-size:0.9rem">Chart will appear once you have two or more entries.</p>
+      <h2>Growth since {{ first_date }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>First</th>
+            <th>Latest</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in since_first %}
+          <tr>
+            <td>{{ r.name }}</td>
+            <td style="text-align:right;color:#94a3b8">{{ r.symbol }}{{ "{:,.2f}".format(r.first) }}</td>
+            <td style="text-align:right">{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</td>
+            <td style="text-align:right;font-weight:700;color:{{ '#16a34a' if r.up else '#dc2626' }}">{{ r.pct }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
     {% endif %}
 
@@ -102,12 +480,12 @@
             <tr>
               <th>Date</th>
               <th>Freetrade ISA</th>
-              <th>Revolut sav. (GBP)</th>
+              <th>Revolut (GBP)</th>
               <th>Zopa</th>
-              <th>Revolut sav. (EUR)</th>
-              <th>Revolut car (EUR)</th>
-              <th>Trade Rep. (EUR)</th>
-              <th>Total (GBP)</th>
+              <th>Revolut (EUR)</th>
+              <th>Car pot (EUR)</th>
+              <th>Emerg. fund (EUR)</th>
+              <th>Total</th>
             </tr>
           </thead>
           <tbody>
@@ -128,6 +506,804 @@
       </div>
     </div>
 
-  </div>
+  </div>{# /tab-overall #}
+
+
+  {# ══════════════════════════════════════
+     TAB 4 — BUDGET
+     ══════════════════════════════════════ #}
+  <div id="tab-budget" class="tab-pane hidden">
+    {% set b = budget %}
+
+    {% if not b.configured %}
+    <div class="note-box">
+      Add <code>MONTHLY_TAKE_HOME_GBP=XXXX</code> to your .env to unlock full budget analysis —
+      implied spending, shortfall alerts, and the live calculator below.
+      Your savings rate chart is shown regardless.
+    </div>
+    {% else %}
+
+    <div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card">
+        <div class="stat-label">Monthly take-home</div>
+        <div class="stat-value">£{{ "{:,.0f}".format(b.take_home) }}</div>
+        <div class="stat-sub">after tax</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg monthly savings</div>
+        <div class="stat-value stat-up">
+          {% if b.avg_monthly_savings is not none %}£{{ "{:,.0f}".format(b.avg_monthly_savings) }}{% else %}—{% endif %}
+        </div>
+        {% if b.savings_rate_pct is defined %}
+        <div class="stat-sub">{{ b.savings_rate_pct }}% of take-home</div>
+        {% endif %}
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total expenses</div>
+        <div class="stat-value">
+          {% if b.implied_total_spending is defined %}£{{ "{:,.0f}".format(b.implied_total_spending) }}{% else %}—{% endif %}
+        </div>
+        <div class="stat-sub">
+          {% if b.fixed_costs is defined and b.fixed_costs %}
+            rent + bills + discretionary
+          {% else %}
+            take-home − avg savings
+          {% endif %}
+        </div>
+      </div>
+      {% if b.implied_discretionary is defined and b.implied_discretionary is not none %}
+      <div class="stat-card">
+        <div class="stat-label">Implied discretionary</div>
+        <div class="stat-value {{ 'stat-down' if b.has_shortfall is defined and b.has_shortfall else '' }}">
+          £{{ "{:,.0f}".format(b.implied_discretionary) }}
+        </div>
+        <div class="stat-sub">excl. £{{ "{:,.0f}".format(b.fixed_costs) }} fixed costs</div>
+      </div>
+      {% else %}
+      <div class="stat-card">
+        <div class="stat-label">Discretionary budget</div>
+        <div class="stat-value {{ 'stat-down' if b.has_shortfall is defined and b.has_shortfall else 'stat-up' }}">
+          £{{ "{:,.0f}".format(b.spending_budget) }}
+        </div>
+        <div class="stat-sub">your current allocation</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if b.implied_discretionary is defined and b.implied_discretionary is not none %}
+    {# Comparing discretionary vs budget #}
+    <div class="note-box" style="background:#f0f9ff;border-color:#bae6fd;color:#0c4a6e">
+      Total expenses £{{ "{:,.0f}".format(b.implied_total_spending) }}/month
+      = £{{ "{:,.0f}".format(b.fixed_costs) }} fixed costs
+      + £{{ "{:,.0f}".format(b.implied_discretionary) }} discretionary.
+      Your current pocket money budget is £{{ "{:,.0f}".format(b.spending_budget) }}.
+    </div>
+    {% elif b.implied_total_spending is defined %}
+    <div class="note-box" style="background:#f0f9ff;border-color:#bae6fd;color:#0c4a6e">
+      £{{ "{:,.0f}".format(b.implied_total_spending) }}/month is your <strong>total expenses</strong>
+      — rent, bills, food, and pocket money combined.
+      Set <code>MONTHLY_FIXED_COSTS_GBP</code> (rent + regular bills) to split this into
+      fixed vs discretionary and compare it to your £{{ "{:,.0f}".format(b.spending_budget) }} pocket money budget.
+    </div>
+    {% endif %}
+
+    {% if b.has_shortfall is defined %}
+      {% if b.has_shortfall %}
+      <div class="budget-alert bad">
+        {% if b.implied_discretionary is defined and b.implied_discretionary is not none %}
+        Your discretionary spending appears to be
+        <strong>£{{ "{:,.0f}".format(b.implied_discretionary) }}/month</strong>
+        but you only budget £{{ "{:,.0f}".format(b.spending_budget) }} —
+        a <strong>£{{ "{:,.0f}".format(b.budget_shortfall) }} shortfall</strong>.
+        Running low mid-month makes sense. Consider raising it to
+        <strong>£{{ "{:,.0f}".format(b.recommended_budget) }}</strong>.
+        {% else %}
+        Your total expenses appear to be <strong>£{{ "{:,.0f}".format(b.implied_total_spending) }}/month</strong>.
+        Set <code>MONTHLY_FIXED_COSTS_GBP</code> to isolate your discretionary spending
+        and get a meaningful comparison to your £{{ "{:,.0f}".format(b.spending_budget) }} budget.
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="budget-alert good">
+        {% if b.implied_discretionary is defined and b.implied_discretionary is not none %}
+        Your £{{ "{:,.0f}".format(b.spending_budget) }} discretionary budget has a
+        <strong>£{{ "{:,.0f}".format(b.surplus_amount | int) }} surplus</strong>
+        over your implied spend (£{{ "{:,.0f}".format(b.implied_discretionary) }}/month).
+        You could redirect that £{{ "{:,.0f}".format(b.surplus_amount | int) }}/month
+        into savings.
+        {% else %}
+        Your current budget appears to be within your means.
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% endif %}{# /configured #}
+
+    {% if b.configured and b.savings_rate_pct is defined %}
+    <div class="card">
+      <h2>Needs · Wants · Savings</h2>
+
+      {# ── Your actual split ── #}
+      <div class="nws-row">
+        <div class="nws-label">Your split</div>
+        <div class="nws-bar">
+          {% if b.needs_pct is not none and b.needs_pct %}
+            <div class="nws-seg needs"    style="width:{{ b.needs_pct }}%">{{ b.needs_pct }}%</div>
+            <div class="nws-seg wants"    style="width:{{ b.wants_pct }}%">{% if b.wants_pct > 8 %}{{ b.wants_pct }}%{% endif %}</div>
+          {% else %}
+            <div class="nws-seg expenses" style="width:{{ 100 - b.savings_rate_pct }}%">
+              {% if (100 - b.savings_rate_pct) > 15 %}{{ (100 - b.savings_rate_pct) | round(1) }}% expenses{% endif %}
+            </div>
+          {% endif %}
+          <div class="nws-seg savings" style="width:{{ b.savings_rate_pct }}%">
+            {% if b.savings_rate_pct > 6 %}{{ b.savings_rate_pct }}%{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {# ── 50/30/20 target ── #}
+      <div class="nws-row">
+        <div class="nws-label">50/30/20</div>
+        <div class="nws-bar">
+          <div class="nws-seg needs"   style="width:50%;opacity:0.55">50%</div>
+          <div class="nws-seg wants"   style="width:30%;opacity:0.55">30%</div>
+          <div class="nws-seg savings" style="width:20%;opacity:0.55">20%</div>
+        </div>
+      </div>
+
+      <div class="nws-legend">
+        <span><span class="pd-dot" style="background:#f59e0b"></span>
+          Needs{% if b.needs_pct is not none and b.needs_pct %} — {{ b.needs_pct }}% (target 50%){% endif %}
+        </span>
+        <span><span class="pd-dot" style="background:#8b5cf6"></span>
+          Wants{% if b.wants_pct is not none and b.wants_pct %} — {{ b.wants_pct }}% (target 30%){% endif %}
+        </span>
+        <span><span class="pd-dot" style="background:#10b981"></span>
+          Savings — {{ b.savings_rate_pct }}% (target 20%)
+        </span>
+      </div>
+
+      {% if not (b.needs_pct is not none and b.needs_pct) %}
+      <p class="stat-sub" style="margin-top:12px">
+        Set <code>MONTHLY_FIXED_COSTS_GBP</code> (rent + regular bills) to split expenses into Needs vs Wants.
+      </p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>Monthly savings rate (normalised to 30 days)</h2>
+      {% if entry_count >= 2 %}
+      <canvas id="chart-monthly-savings"></canvas>
+      {% else %}
+      <p class="no-data">Appears with two or more entries.</p>
+      {% endif %}
+    </div>
+
+    {% if b.configured %}
+    <div class="card">
+      <h2>Budget calculator</h2>
+      <p class="stat-sub" style="margin-bottom:18px">
+        Adjust the inputs to see how different spending budgets affect your savings rate.
+      </p>
+      <div class="calc-row">
+        <div class="calc-field">
+          <div class="stat-label">Monthly take-home</div>
+          <div class="calc-input-wrap">
+            <span class="calc-sym">£</span>
+            <input type="number" id="calc-income" class="calc-input"
+                   value="{{ b.take_home | int }}" min="0" step="50">
+          </div>
+        </div>
+        <div class="calc-field">
+          <div class="stat-label">Spending budget</div>
+          <div class="calc-input-wrap">
+            <span class="calc-sym">£</span>
+            <input type="number" id="calc-budget" class="calc-input"
+                   value="{{ b.spending_budget | int }}" min="0" step="50">
+          </div>
+        </div>
+      </div>
+      <div id="calc-output"></div>
+    </div>
+    {% endif %}
+
+  </div>{# /tab-budget #}
+
+</div>{# .container #}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+/* ── Tab switching ── */
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.add('hidden'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    btn.classList.add('active');
+  });
+});
+
+/* ── Chart data from server ── */
+const D = {{ chart_data_json | safe }};
+if (!D.dates || D.dates.length < 1) { /* nothing to render */ }
+else {
+
+/* ── Helpers ── */
+function fmtGbp(v) {
+  return '£' + Math.round(v).toLocaleString('en-GB');
+}
+
+/* Base dataset style for line charts */
+function ds(label, data, color, extra) {
+  return Object.assign({
+    label: label,
+    data: data,
+    borderColor: color,
+    backgroundColor: color,
+    borderWidth: 1.8,
+    pointRadius: 3,
+    pointHoverRadius: 6,
+    pointBorderWidth: 0,
+    pointBackgroundColor: color,
+    tension: 0.35,
+    fill: false,
+  }, extra || {});
+}
+
+/* Vertical crosshair on hover */
+const crosshair = {
+  id: 'crosshair',
+  afterDraw: function(chart) {
+    if (!chart.tooltip || !chart.tooltip._active || !chart.tooltip._active.length) return;
+    var ctx = chart.ctx;
+    var x = chart.tooltip._active[0].element.x;
+    var yScale = chart.scales.y;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, yScale.top);
+    ctx.lineTo(x, yScale.bottom);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.setLineDash([4, 3]);
+    ctx.stroke();
+    ctx.restore();
+  }
+};
+
+/* Common options for line charts */
+var LINE_OPTS = {
+  responsive: true,
+  maintainAspectRatio: true,
+  aspectRatio: 2.8,
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: {
+      labels: {
+        boxWidth: 8, boxHeight: 8,
+        padding: 16, font: { size: 11 },
+        color: '#64748b',
+        usePointStyle: true,
+        pointStyle: 'circle',
+      }
+    },
+    tooltip: {
+      backgroundColor: '#0f172a',
+      titleColor: '#94a3b8',
+      titleFont: { size: 11, weight: '400' },
+      bodyColor: '#e2e8f0',
+      bodyFont: { size: 12 },
+      padding: 12,
+      cornerRadius: 6,
+      displayColors: true,
+      boxWidth: 8, boxHeight: 8,
+      usePointStyle: true,
+      callbacks: {
+        label: function(ctx) {
+          return '  ' + ctx.dataset.label + ':  ' + fmtGbp(ctx.parsed.y);
+        }
+      }
+    }
+  },
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: { color: '#94a3b8', font: { size: 11 }, maxRotation: 20 },
+      border: { display: false },
+    },
+    y: {
+      grid: { color: '#f1f5f9' },
+      ticks: {
+        color: '#94a3b8', font: { size: 11 },
+        callback: function(v) { return fmtGbp(v); }
+      },
+      border: { display: false },
+    }
+  }
+};
+
+/* Deep merge helper for options */
+function mergeOpts(base, extra) {
+  var result = JSON.parse(JSON.stringify(base));
+  for (var k in extra) { result[k] = extra[k]; }
+  return result;
+}
+
+/* ── Linear regression helper ── */
+function linReg(ys) {
+  var n = ys.length;
+  var sx=0, sy=0, sxy=0, sxx=0;
+  ys.forEach(function(y,i){ sx+=i; sy+=y; sxy+=i*y; sxx+=i*i; });
+  var m = (n*sxy - sx*sy) / (n*sxx - sx*sx);
+  var b = (sy - m*sx) / n;
+  return ys.map(function(_,i){ return Math.round((m*i+b)*100)/100; });
+}
+
+/* ── Savings line chart (with projection) ── */
+if (D.dates.length >= 2) {
+  new Chart(document.getElementById('chart-savings'), {
+    type: 'line',
+    plugins: [crosshair],
+    data: {
+      labels: D.dates_all || D.dates,
+      datasets: [
+        ds('Revolut (GBP)',      D.revolut_gbp,    '#2563eb'),
+        ds('Zopa',               D.zopa,           '#0891b2'),
+        ds('Revolut sav. (EUR)', D.revolut_eur,    '#7c3aed'),
+        ds('Revolut car (EUR)',  D.car_eur,        '#d97706'),
+        ds('Emergency Fund',     D.emergency,      '#059669'),
+        ds('Total savings',      D.savings_total,  '#1e293b', {
+          borderDash: [6, 3], borderWidth: 2.2, pointStyle: 'rectRot', pointRadius: 4,
+        }),
+        ds('Projected', D.proj_savings_total || [], '#94a3b8', {
+          borderDash: [5, 4], borderWidth: 1.5,
+          borderColor: '#94a3b8', backgroundColor: '#94a3b8',
+          pointRadius: 3.5, pointBorderWidth: 1.5,
+          pointBackgroundColor: 'white', pointBorderColor: '#94a3b8',
+        }),
+      ]
+    },
+    options: LINE_OPTS,
+  });
+}
+
+/* ── Savings momentum chart ── */
+if (D.pd_savings_total && D.pd_savings_total.length >= 2) {
+  (function() {
+    var rateEl = document.getElementById('chart-savings-rate');
+    if (!rateEl) return;
+    var rateData = D.pd_savings_total;
+    var trend    = linReg(rateData);
+    new Chart(rateEl, {
+      type: 'bar',
+      data: {
+        labels: D.period_labels,
+        datasets: [
+          {
+            data: rateData,
+            backgroundColor: rateData.map(function(v, i) {
+              var isLast = i === rateData.length - 1;
+              return (v >= 0 ? '#059669' : '#ef4444') + (isLast ? 'dd' : '88');
+            }),
+            borderRadius: 4,
+            borderSkipped: false,
+            categoryPercentage: 0.45,
+          },
+          {
+            type: 'line', label: '__trend',
+            data: trend,
+            borderColor: '#2563eb', borderWidth: 1.8,
+            borderDash: [5, 3], pointRadius: 0, fill: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true, aspectRatio: 3.8,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a', titleColor: '#94a3b8',
+            titleFont: { size: 11, weight: '400' }, bodyColor: '#e2e8f0',
+            bodyFont: { size: 12 }, padding: 12, cornerRadius: 6,
+            displayColors: false,
+            filter: function(item) { return item.datasetIndex === 0; },
+            callbacks: {
+              title: function(items) { return D.period_labels[items[0].dataIndex]; },
+              label: function(ctx) {
+                var v = ctx.parsed.y;
+                return '  total savings  ' + (v>=0?'+':'−') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
+              },
+              afterBody: function(items) {
+                var i = items[0].dataIndex;
+                var t = trend[i];
+                var sign = t >= 0 ? '+' : '−';
+                return ['  trend line  ' + sign + '£' + Math.abs(Math.round(t)).toLocaleString('en-GB')];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } }, border: { display: false } },
+          y: { grid: { color: '#f8fafc' }, ticks: { color: '#94a3b8', font: { size: 11 },
+               callback: function(v) { return (v>=0?'':'-') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); } },
+               border: { display: false } }
+        }
+      }
+    });
+  })();
+}
+
+/* ── Allocation doughnut ── */
+(function() {
+  var doughnutCenter = {
+    id: 'doughnutCenter',
+    beforeDraw: function(chart) {
+      if (chart.config.type !== 'doughnut') return;
+      var ca = chart.chartArea;
+      var cx = (ca.left + ca.right) / 2;
+      var cy = (ca.top + ca.bottom) / 2;
+      var total = chart.data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(fmtGbp(total), cx, cy - 9);
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('total', cx, cy + 10);
+      ctx.restore();
+    }
+  };
+
+  var allocEl = document.getElementById('chart-alloc');
+  if (allocEl) {
+    new Chart(allocEl, {
+      type: 'doughnut',
+      plugins: [doughnutCenter],
+      data: {
+        labels: D.alloc_labels,
+        datasets: [{
+          data: D.alloc_values,
+          backgroundColor: ['#2563eb', '#0891b2', '#7c3aed', '#d97706', '#059669'],
+          borderWidth: 0,
+          hoverOffset: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        aspectRatio: 1.5,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 8, boxHeight: 8, padding: 12,
+              font: { size: 11 }, color: '#64748b',
+              usePointStyle: true, pointStyle: 'circle',
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#94a3b8',
+            bodyColor: '#e2e8f0',
+            padding: 10, cornerRadius: 6,
+            callbacks: {
+              label: function(ctx) {
+                var total = ctx.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                var pct = ((ctx.parsed / total) * 100).toFixed(1);
+                return '  ' + fmtGbp(ctx.parsed) + '  (' + pct + '%)';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+})();
+
+/* ── ISA chart ── */
+if (D.dates.length >= 2) {
+  new Chart(document.getElementById('chart-isa'), {
+    type: 'line',
+    plugins: [crosshair],
+    data: {
+      labels: D.dates,
+      datasets: [
+        ds('Freetrade ISA', D.isa, '#7c3aed', {
+          fill: 'origin',
+          backgroundColor: 'rgba(124,58,237,0.04)',
+        }),
+      ]
+    },
+    options: mergeOpts(LINE_OPTS, { aspectRatio: 3.2 }),
+  });
+}
+
+/* ── Overall chart ── */
+if (D.dates.length >= 2) {
+  new Chart(document.getElementById('chart-overall'), {
+    type: 'line',
+    plugins: [crosshair],
+    data: {
+      labels: D.dates,
+      datasets: [
+        ds('Total wealth', D.total_gbp, '#2563eb', {
+          fill: 'origin',
+          backgroundColor: 'rgba(37,99,235,0.04)',
+        }),
+        ds('Excl. ISA', D.ex_isa, '#059669', {
+          borderDash: [6, 3],
+        }),
+      ]
+    },
+    options: LINE_OPTS,
+  });
+}
+
+/* ── Period-change bar charts ── */
+if (D.period_labels && D.period_labels.length >= 1) {
+  var PD_ACCOUNTS = [
+    { id: 'chart-pd-revolut-gbp', data: D.pd_revolut_gbp,    color: '#2563eb' },
+    { id: 'chart-pd-zopa',        data: D.pd_zopa,           color: '#0891b2' },
+    { id: 'chart-pd-revolut-eur', data: D.pd_revolut_eur,    color: '#7c3aed' },
+    { id: 'chart-pd-car-eur',     data: D.pd_car_eur,        color: '#d97706' },
+    { id: 'chart-pd-emergency',   data: D.pd_emergency,      color: '#059669' },
+    { id: 'chart-pd-total',       data: D.pd_savings_total,  color: '#1e293b' },
+  ];
+
+  PD_ACCOUNTS.forEach(function(acc) {
+    var el = document.getElementById(acc.id);
+    if (!el || !acc.data || !acc.data.length) return;
+
+    var sum = acc.data.reduce(function(a, b) { return a + b; }, 0);
+    var avg = sum / acc.data.length;
+    var avgArr = acc.data.map(function() { return Math.round(avg * 100) / 100; });
+
+    new Chart(el, {
+      type: 'bar',
+      data: {
+        labels: D.period_short,
+        datasets: [
+          {
+            data: acc.data,
+            backgroundColor: acc.data.map(function(v, i) {
+              var base = v >= 0 ? acc.color : '#ef4444';
+              /* most recent bar: full opacity, earlier: muted */
+              return base + (i === acc.data.length - 1 ? 'dd' : '66');
+            }),
+            borderRadius: 3,
+            borderSkipped: false,
+            categoryPercentage: 0.55,
+          },
+          {
+            type: 'line',
+            label: '__avg',
+            data: avgArr,
+            borderColor: '#cbd5e1',
+            borderWidth: 1.5,
+            borderDash: [4, 3],
+            pointRadius: 0,
+            fill: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        aspectRatio: 2.1,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleColor: '#94a3b8',
+            titleFont: { size: 11, weight: '400' },
+            bodyColor: '#e2e8f0',
+            bodyFont: { size: 12 },
+            padding: 12,
+            cornerRadius: 6,
+            displayColors: false,
+            filter: function(item) { return item.datasetIndex === 0; },
+            callbacks: {
+              title: function(items) {
+                return D.period_labels[items[0].dataIndex];
+              },
+              label: function(ctx) {
+                var v = ctx.parsed.y;
+                var sign = v >= 0 ? '+' : '−';
+                return '  ' + sign + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
+              },
+              afterBody: function(items) {
+                var v = items[0].parsed.y;
+                var diff = v - avg;
+                var avgSign  = avg  >= 0 ? '+' : '−';
+                var diffSign = diff >= 0 ? '+' : '−';
+                return [
+                  '  avg ' + avgSign + '£' + Math.abs(Math.round(avg)).toLocaleString('en-GB') +
+                  '   (' + diffSign + '£' + Math.abs(Math.round(diff)).toLocaleString('en-GB') + ' vs avg)'
+                ];
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 0 },
+            border: { display: false },
+          },
+          y: {
+            grid: { color: '#f8fafc' },
+            ticks: {
+              color: '#94a3b8', font: { size: 10 },
+              callback: function(v) {
+                var s = v >= 0 ? '' : '−';
+                return s + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
+              }
+            },
+            border: { display: false },
+          }
+        }
+      }
+    });
+  });
+}
+
+} /* end if D.dates */
+
+/* ── Budget data ── */
+const BUDGET = {{ budget_data_json | safe }};
+
+/* ── Monthly savings rate chart ── */
+(function() {
+  var el = document.getElementById('chart-monthly-savings');
+  if (!el || !BUDGET.period_labels || !BUDGET.period_labels.length) return;
+  var data = BUDGET.period_monthly_savings;
+  var avg  = BUDGET.avg_monthly_savings;
+  var avgArr = data.map(function() { return avg; });
+
+  new Chart(el, {
+    type: 'bar',
+    data: {
+      labels: BUDGET.period_labels,
+      datasets: [
+        {
+          data: data,
+          backgroundColor: data.map(function(v, i) {
+            return (v >= 0 ? '#2563eb' : '#ef4444') + (i === data.length - 1 ? 'dd' : '88');
+          }),
+          borderRadius: 4, borderSkipped: false, categoryPercentage: 0.5,
+        },
+        {
+          type: 'line', label: '__avg',
+          data: avgArr,
+          borderColor: '#059669', borderWidth: 1.8,
+          borderDash: [5, 3], pointRadius: 0, fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true, aspectRatio: 3.2,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a', titleColor: '#94a3b8',
+          titleFont: { size: 11, weight: '400' }, bodyColor: '#e2e8f0',
+          bodyFont: { size: 12 }, padding: 12, cornerRadius: 6, displayColors: false,
+          filter: function(item) { return item.datasetIndex === 0; },
+          callbacks: {
+            label: function(ctx) {
+              var v = ctx.parsed.y;
+              return '  ' + (v >= 0 ? '+' : '−') + '£' +
+                Math.abs(Math.round(v)).toLocaleString('en-GB') + '/month';
+            },
+            afterBody: function(items) {
+              var v = items[0].parsed.y;
+              var diff = v - avg;
+              return [
+                '  avg +£' + Math.abs(Math.round(avg)).toLocaleString('en-GB') +
+                '   (' + (diff >= 0 ? '+' : '−') + '£' +
+                Math.abs(Math.round(diff)).toLocaleString('en-GB') + ' vs avg)'
+              ];
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } }, border: { display: false } },
+        y: {
+          grid: { color: '#f8fafc' },
+          ticks: {
+            color: '#94a3b8', font: { size: 11 },
+            callback: function(v) {
+              return (v >= 0 ? '' : '−') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
+            }
+          },
+          border: { display: false }
+        }
+      }
+    }
+  });
+})();
+
+/* ── Budget calculator ── */
+(function() {
+  var incomeEl  = document.getElementById('calc-income');
+  var budgetEl  = document.getElementById('calc-budget');
+  var outputEl  = document.getElementById('calc-output');
+  if (!incomeEl || !budgetEl || !outputEl) return;
+
+  /* prefer discretionary (excl. fixed costs) for budget comparison */
+  var impliedSpending = BUDGET.implied_discretionary != null
+    ? BUDGET.implied_discretionary
+    : (BUDGET.implied_total_spending != null ? BUDGET.implied_total_spending : null);
+
+  function updateCalc() {
+    var income  = parseFloat(incomeEl.value) || 0;
+    var budget  = parseFloat(budgetEl.value) || 0;
+    var savings = income - budget;
+    var savingsRate = income > 0 ? (savings / income * 100) : 0;
+    var savingsPct  = Math.max(0, Math.min(100, savingsRate));
+
+    /* income split bar */
+    var savingsLabel  = savingsPct > 14 ? (Math.round(savingsPct) + '% saved') : '';
+    var spendingLabel = (100 - savingsPct) > 14 ? (Math.round(100 - savingsPct) + '% spending') : '';
+
+    /* shortfall vs implied */
+    var extraHtml = '';
+    if (impliedSpending !== null) {
+      var shortfall = budget - impliedSpending;
+      var absShort  = Math.abs(Math.round(shortfall));
+      if (shortfall < 0) {
+        extraHtml = [
+          '<div class="calc-result-card">',
+          '  <div class="calc-result-label">Budget shortfall</div>',
+          '  <div class="calc-result-val bad">−£' + absShort.toLocaleString('en-GB') + '</div>',
+          '  <div class="calc-result-sub">vs implied £' + Math.round(impliedSpending).toLocaleString('en-GB') + '</div>',
+          '</div>'
+        ].join('');
+      } else {
+        extraHtml = [
+          '<div class="calc-result-card">',
+          '  <div class="calc-result-label">Budget surplus</div>',
+          '  <div class="calc-result-val good">+£' + absShort.toLocaleString('en-GB') + '</div>',
+          '  <div class="calc-result-sub">vs implied £' + Math.round(impliedSpending).toLocaleString('en-GB') + '</div>',
+          '</div>'
+        ].join('');
+      }
+    }
+
+    var rateClass = savingsRate >= 20 ? 'good' : (savingsRate >= 10 ? '' : 'bad');
+
+    outputEl.innerHTML = [
+      '<div class="split-bar">',
+      '  <div class="split-savings"  style="width:' + savingsPct.toFixed(1) + '%">' + savingsLabel + '</div>',
+      '  <div class="split-spending" style="width:' + (100 - savingsPct).toFixed(1) + '%">' + spendingLabel + '</div>',
+      '</div>',
+      '<div class="calc-results">',
+      '  <div class="calc-result-card">',
+      '    <div class="calc-result-label">Monthly savings</div>',
+      '    <div class="calc-result-val ' + (savings >= 0 ? 'good' : 'bad') + '">' +
+           (savings >= 0 ? '£' : '−£') + Math.abs(Math.round(savings)).toLocaleString('en-GB') + '</div>',
+      '    <div class="calc-result-sub">per month</div>',
+      '  </div>',
+      '  <div class="calc-result-card">',
+      '    <div class="calc-result-label">Savings rate</div>',
+      '    <div class="calc-result-val ' + rateClass + '">' + savingsRate.toFixed(1) + '%</div>',
+      '    <div class="calc-result-sub">of take-home</div>',
+      '  </div>',
+      extraHtml,
+      '</div>',
+    ].join('\n');
+  }
+
+  incomeEl.addEventListener('input', updateCalc);
+  budgetEl.addEventListener('input', updateCalc);
+  updateCalc();
+})();
+</script>
 </body>
 </html>

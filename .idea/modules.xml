@@ -2,6 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+      <module fileurl="file://$PROJECT_DIR$/../auto-apply/.idea/auto-apply.iml" filepath="$PROJECT_DIR$/../auto-apply/.idea/auto-apply.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/wealth-manager.iml" filepath="$PROJECT_DIR$/.idea/wealth-manager.iml" />
     </modules>
   </component>

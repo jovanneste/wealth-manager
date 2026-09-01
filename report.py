@@ -191,6 +191,7 @@ def build_report_html(current_entry, all_entries, rate: float) -> str:
     return template.render(
         date=datetime.now().strftime("%d %B %Y"),
         total_gbp=current_entry["total_gbp"],
+        total_ex_isa=round(current_entry["total_gbp"] - current_entry["freetrade_isa_gbp"], 2),
         total_change=total_change,
         total_pct=total_pct,
         accounts=accounts,
