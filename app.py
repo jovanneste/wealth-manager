@@ -7,7 +7,7 @@ from report import build_report_html
 from email_utils import send_report
 import json
 from goals import get_goals
-from cashflow import load_cashflow, build_sankey
+from cashflow import load_cashflow, build_sankey, build_needs_wants_savings, load_salary, upsert_salary
 
 load_dotenv()
 
@@ -33,13 +33,16 @@ def dashboard():
         overview=_overview_summary(entries),
         savings_growth=_savings_growth(entries),
         savings_summary=_savings_summary(entries),
-        goals=_add_goal_etas(get_goals(entries[-1]), entries) if entries else None,
+        goals=get_goals(entries[-1]) if entries else None,
         isa_summary=_isa_summary(entries),
         since_first=_since_first(entries),
         chart_data_json=json.dumps(_build_chart_data(entries)),
         cashflow=cf,
         cashflow_json=json.dumps(cf),
         sankey_json=json.dumps(build_sankey(cf)),
+        nws=build_needs_wants_savings(cf),
+        salary=load_salary(),
+        salary_json=json.dumps(load_salary()),
         active_tab=request.args.get("tab", "overview"),
     )
 
@@ -69,6 +72,17 @@ def submit():
     form["total_gbp"] = compute_total_gbp(form, rate)
 
     insert_entry(form)
+
+    # Monthly net salary is optional on every submission — not every balance
+    # update lines up with a new salary month — so only touch salary.json
+    # when the field is actually filled in.
+    salary_raw = request.form.get("monthly_net_salary_eur", "").strip()
+    if salary_raw:
+        try:
+            from datetime import datetime
+            upsert_salary(datetime.now().strftime("%Y-%m"), float(salary_raw))
+        except ValueError:
+            pass
 
     all_entries = get_all_entries()
     current = all_entries[-1]
@@ -200,40 +214,6 @@ def _savings_growth(entries: list) -> list[dict] | None:
     return rows
 
 
-def _add_goal_etas(goals: list, entries: list) -> list:
-    if not goals or len(entries) < 2:
-        return goals
-    from datetime import datetime
-    dates = [datetime.strptime(e["submitted_at"][:10], "%Y-%m-%d") for e in entries]
-    n = len(entries) - 1
-    avg_days = (dates[-1] - dates[0]).days / n
-    key_map = {
-        "Emergency Fund":        "trade_republic_eur",
-        "Spring":                "revolut_savings_gbp",
-        "Revolut savings (EUR)": "revolut_savings_eur",
-    }
-    for g in goals:
-        if g["done"]:
-            g["eta"] = "achieved"
-            continue
-        key = key_map.get(g["name"])
-        if not key:
-            g["eta"] = None
-            continue
-        avg_ch = (entries[-1][key] - entries[0][key]) / n
-        if avg_ch <= 0:
-            g["eta"] = "not on track"
-            continue
-        months = ((g["target"] - entries[-1][key]) / avg_ch * avg_days) / 30.44
-        if months < 1:
-            g["eta"] = "< 1 month"
-        elif months < 24:
-            g["eta"] = f"~{round(months)} months"
-        else:
-            g["eta"] = f"~{months / 12:.1f} years"
-    return goals
-
-
 def _build_chart_data(entries: list) -> dict:
     if not entries:
         return {}
@@ -313,6 +293,11 @@ def _since_first(entries: list) -> list[dict] | None:
     first, latest = entries[0], entries[-1]
     rate = latest["eur_to_gbp_rate"]
 
+    from datetime import datetime
+    d1 = datetime.strptime(first["submitted_at"][:10], "%Y-%m-%d")
+    d2 = datetime.strptime(latest["submitted_at"][:10], "%Y-%m-%d")
+    months_elapsed = (d2 - d1).days / 30.44
+
     def pct(cur, prev):
         if not prev:
             return None
@@ -323,6 +308,11 @@ def _since_first(entries: list) -> list[dict] | None:
             return "—"
         sign = "+" if p >= 0 else ""
         return f"{sign}{p:.1f}%"
+
+    def fmt_monthly(p):
+        if p is None or not months_elapsed:
+            return "—"
+        return fmt(round(p / months_elapsed, 1))
 
     rows = [
         ("Freetrade ISA",           "£", latest["freetrade_isa_gbp"],    first["freetrade_isa_gbp"]),
@@ -346,6 +336,7 @@ def _since_first(entries: list) -> list[dict] | None:
             "current": cur,
             "first": prev,
             "pct": fmt(p),
+            "avg_monthly_pct": fmt_monthly(p),
             "up": p is None or p >= 0,
         })
     return result

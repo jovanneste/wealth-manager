@@ -1,7 +1,9 @@
 import json
 import os
+from datetime import datetime
 
 CASHFLOW_PATH = os.path.join(os.path.dirname(__file__), "data", "cashflow.json")
+SALARY_PATH = os.path.join(os.path.dirname(__file__), "data", "salary.json")
 
 
 def load_cashflow() -> dict:
@@ -100,3 +102,84 @@ def build_sankey(cf: dict) -> dict:
         "value": values,
         "link_colors": link_colors,
     }
+
+
+def build_needs_wants_savings(cf: dict) -> dict | None:
+    """Splits the outflow side into Needs / Wants / Savings, using each
+    bucket's `category` field. A bucket that splits further (has `children`)
+    is skipped in favour of categorizing its children directly, since those
+    are the actual destinations. Any leaf without a `category` counts as
+    "wants" — the safest default for an unclassified spend. Percentages are
+    of total outflow, so they always sum to 100%."""
+    outflows = cf.get("outflows", [])
+    if not outflows:
+        return None
+
+    totals = {"needs": 0.0, "wants": 0.0, "savings": 0.0}
+    for o in outflows:
+        children = o.get("children")
+        leaves = children if children else [o]
+        for leaf in leaves:
+            cat = leaf.get("category", "wants")
+            if cat not in totals:
+                cat = "wants"
+            totals[cat] += leaf["amount"]
+
+    total_out = sum(totals.values())
+    if total_out <= 0:
+        return None
+
+    return {
+        "needs_amt": round(totals["needs"], 2),
+        "wants_amt": round(totals["wants"], 2),
+        "savings_amt": round(totals["savings"], 2),
+        "needs_pct": round(totals["needs"] / total_out * 100, 1),
+        "wants_pct": round(totals["wants"] / total_out * 100, 1),
+        "savings_pct": round(totals["savings"] / total_out * 100, 1),
+    }
+
+
+def load_salary() -> dict:
+    """Loads the monthly net salary log from data/salary.json — a plain
+    month->amount list the user edits by hand, same pattern as cashflow.json.
+    Returns empty lists if the file is missing so the Overview chart
+    degrades gracefully instead of erroring."""
+    try:
+        with open(SALARY_PATH) as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"labels": [], "values": []}
+
+    monthly = data.get("monthly", [])
+    monthly = monthly[-12:]  # always a rolling last-12-months window
+    labels = [datetime.strptime(m["month"], "%Y-%m").strftime("%b '%y") for m in monthly]
+    values = [m["amount"] for m in monthly]
+    return {"labels": labels, "values": values}
+
+
+def upsert_salary(month: str, amount: float) -> None:
+    """Adds or updates one month's net salary (month as "YYYY-MM") in
+    data/salary.json, keeping the list sorted chronologically. Submitting
+    the Add Entry form with this field filled in calls this — it's optional
+    on every submission since not every balance update lines up with a new
+    salary month."""
+    try:
+        with open(SALARY_PATH) as f:
+            data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        data = {"monthly": []}
+
+    monthly = data.get("monthly", [])
+    for m in monthly:
+        if m["month"] == month:
+            m["amount"] = amount
+            break
+    else:
+        monthly.append({"month": month, "amount": amount})
+    monthly.sort(key=lambda m: m["month"])
+    data["monthly"] = monthly
+
+    os.makedirs(os.path.dirname(SALARY_PATH), exist_ok=True)
+    with open(SALARY_PATH, "w") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
