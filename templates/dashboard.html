@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wealth</title>
+<title>Ember</title>
+<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -18,6 +21,8 @@
     --accent: #e3672c;
     --accent-dim: #c9551f;
     --accent-soft: #fbe6d8;
+    --accent2: #3c6e71;
+    --accent2-dim: #2b4f51;
     --dark: #19160f;
     --dark-line: #322c21;
     --up: #1f8a4c;
@@ -36,9 +41,16 @@
 
   /* ── Top nav ── */
   .topbar {
-    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap;
     padding: 10px 40px; background: var(--card); border-bottom: 1px solid var(--border);
     position: sticky; top: 0; z-index: 10;
+  }
+
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .brand-mark { flex-shrink: 0; }
+  .brand-name {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
+    font-size: 1.08rem; letter-spacing: -0.01em; color: var(--text);
   }
 
   .navpills { display: flex; gap: 3px; background: var(--bg); border-radius: 999px; padding: 3px; flex-wrap: wrap; overflow-x: auto; }
@@ -97,21 +109,9 @@
   .chart-box--simple  { height: 220px; }
   .chart-box--md      { height: 260px; }
 
-
-  /* ── Stat cards ── */
-  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-  .stat-card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; border: 1px solid var(--border); }
-  .stat-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 8px; }
-  .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 4px; line-height: 1.1; letter-spacing: -0.02em; }
-  .stat-sub { font-size: 0.76rem; color: var(--text-faint); }
-  .stat-up { color: var(--up) !important; }
-  .stat-down { color: var(--down) !important; }
-
   /* ── Cards ── */
   .card { background: var(--card); border-radius: var(--radius); padding: 22px 24px; border: 1px solid var(--border); margin-bottom: 16px; box-shadow: var(--shadow); }
   .card h2 { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 18px; }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
-  .two-col > .card { margin-bottom: 0; }
 
   /* ── Tables ── */
   .table-wrap { overflow-x: auto; }
@@ -129,8 +129,9 @@
 
   /* ── Accounts list (Overview) ── */
   .acct-list { display: flex; flex-direction: column; max-height: 230px; overflow-y: auto; }
-  .acct-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .acct-row:last-child { border-bottom: none; }
+  .acct-item { border-bottom: 1px solid var(--border); }
+  .acct-item:last-child { border-bottom: none; }
+  .acct-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
   .acct-chip {
     width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
     background: var(--accent-soft); color: var(--accent-dim);
@@ -142,6 +143,11 @@
   .badge { border-radius: 999px; padding: 3px 10px; font-size: 0.72rem; font-weight: 700; min-width: 58px; text-align: center; }
   .badge.up { background: #e9f5ee; color: var(--up); }
   .badge.down { background: #fbeceb; color: var(--down); }
+  .acct-chevron { width: 14px; height: 14px; color: var(--text-faint); flex-shrink: 0; transition: transform 0.15s; }
+  .acct-item.open .acct-chevron { transform: rotate(180deg); }
+  .acct-drop { display: none; padding: 2px 0 14px 40px; }
+  .acct-item.open .acct-drop { display: block; }
+  .chart-box--acct { height: 115px; }
 
   /* ── Goals (dark card) ── */
   .goals-dark { background: var(--dark); border-radius: var(--radius); padding: 22px 24px; color: #fff; }
@@ -159,9 +165,6 @@
 
   /* ── Misc ── */
   .no-data { color: var(--text-faint); font-size: 0.85rem; padding: 8px 0; }
-  .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; margin-top: 4px; }
-  .pd-item-title { font-size: 0.77rem; font-weight: 600; color: #475569; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
-  .pd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
 
   /* ── Page header (per-tab) ── */
   .page-subtitle { color: var(--text-faint); font-size: 0.83rem; margin-bottom: 22px; }
@@ -176,6 +179,14 @@
   .currency-badge.eur { background: #fef9c3; color: #92400e; }
   input[type="number"] { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 1rem; outline: none; transition: border-color 0.15s; }
   input[type="number"]:focus { border-color: var(--accent); }
+  .income-row { display: flex; gap: 8px; }
+  .income-row input[type="number"] { flex: 1; }
+  .currency-select {
+    width: 84px; flex-shrink: 0; padding: 10px 10px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 0.85rem; font-weight: 600; color: var(--text-muted); background: var(--card);
+    outline: none; transition: border-color 0.15s; font-family: inherit;
+  }
+  .currency-select:focus { border-color: var(--accent); }
   button.submit-btn {
     width: 100%; padding: 14px; background: var(--dark); color: white; border: none;
     border-radius: 999px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 22px;
@@ -183,11 +194,56 @@
   }
   button.submit-btn:hover { background: #000; }
 
+  /* ── Salary chart event markers ("+ Event" button + edit popup) ── */
+  .tile-salary-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+  .tile-salary-header h2 { margin-bottom: 0; }
+  .add-event-btn {
+    font-size: 0.72rem; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+    border: none; border-radius: 999px; padding: 5px 12px; cursor: pointer; font-family: inherit;
+    transition: background 0.15s;
+  }
+  .add-event-btn:hover { background: var(--accent); color: white; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(23,20,15,0.45); z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal-box {
+    background: var(--card); border-radius: var(--radius); padding: 24px;
+    width: 340px; max-width: 90vw; box-shadow: var(--shadow);
+  }
+  .modal-box h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 16px; }
+  .modal-field { margin-bottom: 14px; }
+  .modal-field label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); margin-bottom: 5px; }
+  .modal-field input {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 0.9rem; outline: none; transition: border-color 0.15s; font-family: inherit;
+  }
+  .modal-field input:focus { border-color: var(--accent); }
+  .modal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  .modal-cancel { background: none; border: none; color: var(--text-faint); font-size: 0.85rem; cursor: pointer; font-family: inherit; }
+  .modal-save {
+    background: var(--dark); color: white; border: none; border-radius: 999px;
+    padding: 9px 18px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .modal-save:hover { background: #000; }
+  .modal-list { max-height: 160px; overflow-y: auto; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .modal-list-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 7px 0; font-size: 0.82rem; color: var(--text-muted); cursor: pointer;
+  }
+  .modal-list-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal-list-item:hover { color: var(--accent); }
+  .modal-edit-hint { font-size: 0.72rem; font-weight: 600; color: var(--text-faint); flex-shrink: 0; }
+  .modal-list-item:hover .modal-edit-hint { color: var(--accent); }
+
   /* ── Cash flow diagram ── */
   .cf-caption { font-size: 0.82rem; color: var(--text-muted); margin-top: 14px; line-height: 1.5; }
   .cf-caption code { background: #f2f0ec; padding: 1px 6px; border-radius: 5px; font-size: 0.78rem; }
   .cf-gap { color: var(--down); font-weight: 600; }
-  .cf-plot-wrap { width: 100%; height: 560px; }
+  .cf-plot-wrap { width: 100%; height: 450
+ px; }
+  .cf-plot-wrap > div { width: 100%; height: 100%; }
 
   /* ── Needs / Wants / Savings bar (Cash Flow) ── */
   .nws-bar { display: flex; gap: 4px; height: 38px; margin-top: 20px; }
@@ -198,29 +254,71 @@
   }
   .nws-seg.needs   { background: #2c2a26; }
   .nws-seg.wants   { background: var(--accent); }
-  .nws-seg.savings { background: var(--text); }
+  .nws-seg.savings { background: #3c6e71; }
   .nws-legend { display: flex; gap: 20px; margin-top: 14px; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; flex-wrap: wrap; }
   .nws-legend span { display: flex; align-items: center; gap: 6px; }
   .nws-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+
+  /* ── Allocation bar (ISA / EUR savings / GBP savings) ── */
+  .alloc-bar { display: flex; gap: 2px; height: 6px; margin-top: 4px; }
+  .alloc-seg { border-radius: 999px; min-width: 0; }
+  .alloc-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 0.76rem; color: var(--text-muted); font-weight: 600; flex-wrap: wrap; }
+  .alloc-legend span { display: flex; align-items: center; gap: 6px; }
+
+  /* ── Projection (Overview) ── */
+  .proj-line { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-top: 12px; }
+  .proj-line strong { font-weight: 700; color: var(--text); }
+
+  /* ── Income & Tax ── */
+  .tax-period-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .tax-flag { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; }
+  .tax-flag.pt { background: #e7efe7; color: #3c6e71; }
+  .tax-flag.uk { background: var(--accent-soft); color: var(--accent-dim); }
+  .tax-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin: 16px 0 4px; }
+  .tax-stat-label { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 4px; }
+  .tax-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tax-stat-val.setaside { color: var(--accent); }
+  .tax-stat-sub { font-size: 0.74rem; color: var(--text-faint); font-weight: 600; margin-left: 4px; }
+  .est-pill { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: #f3e4c8; color: #9a7126; padding: 1px 6px; border-radius: 20px; vertical-align: middle; }
+  .tax-note { cursor: help; color: var(--text-faint); font-weight: 700; }
+  td.type-cell { text-transform: capitalize; color: var(--text-muted); }
+  .tax-chart-wrap { position: relative; height: 300px; margin-top: 8px; }
+  .gross-bar { display: flex; height: 26px; border-radius: 7px; overflow: hidden; margin-top: 16px; background: var(--bg); }
+  .gross-seg { min-width: 0; height: 100%; }
+  .gross-seg.keep    { background: #3c6e71; }
+  .gross-seg.reserve { background: var(--accent); }
+  .gross-seg.irs     { background: #2c2a26; }
+  .gross-seg.ss      { background: #a39a89; }
+  .gross-seg.other   { background: #d9d2c6; }
+  .gross-legend { display: flex; gap: 16px; margin-top: 12px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; flex-wrap: wrap; }
+  .gross-legend span { display: flex; align-items: center; gap: 6px; }
+  .gross-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+  .gross-legend b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 
   @media (max-width: 780px) {
     .topbar { padding: 10px 16px; }
     .main { padding: 20px 16px 40px; }
     .mosaic-row-top, .mosaic-row-bottom { grid-template-columns: 1fr; }
-    .stat-grid { grid-template-columns: 1fr 1fr; }
-    .two-col { grid-template-columns: 1fr; }
-    .pd-grid { grid-template-columns: 1fr; }
     .hero-value { font-size: 2.6rem; }
   }
 </style>
 </head>
 <body>
 <div class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" width="24" height="24" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="0" y="0" width="64" height="64" rx="15" fill="#3c6e71"/>
+      <rect x="14" y="38" width="9" height="14" rx="2.5" fill="#f6f3ef"/>
+      <rect x="27" y="28" width="9" height="24" rx="2.5" fill="#f6f3ef"/>
+      <rect x="40" y="16" width="9" height="36" rx="2.5" fill="#f6f3ef"/>
+      <circle cx="44.5" cy="12" r="5.5" fill="#e3672c"/>
+    </svg>
+    <span class="brand-name">Ember</span>
+  </div>
   <nav class="navpills">
     <button class="navpill{{ ' active' if active_tab == 'overview' else '' }}" data-tab="overview">Overview</button>
-    <button class="navpill{{ ' active' if active_tab == 'savings' else '' }}" data-tab="savings">Savings</button>
-    <button class="navpill{{ ' active' if active_tab == 'isa' else '' }}" data-tab="isa">ISA</button>
     <button class="navpill{{ ' active' if active_tab == 'cashflow' else '' }}" data-tab="cashflow">Cash Flow</button>
+    <button class="navpill{{ ' active' if active_tab == 'tax' else '' }}" data-tab="tax">Income &amp; Tax</button>
     <button class="navpill{{ ' active' if active_tab == 'entries' else '' }}" data-tab="entries">All Entries</button>
     <button class="navpill{{ ' active' if active_tab == 'add' else '' }}" data-tab="add">Add Entry</button>
   </nav>
@@ -263,9 +361,26 @@
             </div>
           </div>
 
+          {% if entry_count >= 1 %}
+          <div class="card">
+            <h2>Allocation</h2>
+            <div id="alloc-bar-mount"></div>
+          </div>
+          {% endif %}
+
+          {% if entry_count >= 2 %}
+          <div class="card">
+            <h2>Freetrade ISA over time</h2>
+            <div class="chart-box chart-box--simple"><canvas id="chart-isa"></canvas></div>
+          </div>
+          {% endif %}
+
           <div class="mosaic-row-bottom">
             <div class="card tile-salary">
-              <h2>Monthly net income</h2>
+              <div class="tile-salary-header">
+                <h2>Monthly net income</h2>
+                <button type="button" class="add-event-btn" id="open-event-modal">+ Event</button>
+              </div>
               {% if salary.labels %}
                 <div class="chart-box chart-box--sm"><canvas id="chart-salary"></canvas></div>
               {% else %}
@@ -278,11 +393,19 @@
               <h2>Accounts</h2>
               <div class="acct-list">
                 {% for r in since_first[:6] %}
-                <div class="acct-row">
-                  <span class="acct-chip">{{ r.name.split(' ')[:2] | map('first') | join | upper }}</span>
-                  <span class="acct-name">{{ r.name }}</span>
-                  <span class="acct-value">{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</span>
-                  <span class="badge {{ 'up' if r.up else 'down' }}">{{ r.avg_monthly_pct }}/mo</span>
+                <div class="acct-item">
+                  <div class="acct-row" data-series="{{ r.series }}" data-symbol="{{ r.symbol }}">
+                    <span class="acct-chip">{{ r.name.split('(')[0].strip().split(' ')[:2] | map('first') | join | upper }}</span>
+                    <span class="acct-name">{{ r.name }}</span>
+                    <span class="acct-value">{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</span>
+                    <span class="badge {{ 'up' if r.up else 'down' }}">{{ r.avg_monthly_pct }}/mo</span>
+                    <svg class="acct-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="5.5,8 10,12.5 14.5,8"/>
+                    </svg>
+                  </div>
+                  <div class="acct-drop">
+                    <div class="chart-box chart-box--acct"><canvas></canvas></div>
+                  </div>
                 </div>
                 {% endfor %}
               </div>
@@ -291,111 +414,13 @@
           </div>
         </div>
 
-        {% if goals %}
-        <div class="goals-dark">
-          <h2>Goals</h2>
-          {% for g in goals %}
-          <div class="goal-row">
-            <div class="goal-main">
-              <div class="goal-top">
-                <span>{{ g.name }}</span>
-                <span class="goal-pct {{ 'done' if g.done else '' }}">{{ g.pct }}%{% if g.done %} ✓{% endif %}</span>
-              </div>
-              <div class="goal-track"><div class="goal-fill {{ 'done' if g.done else '' }}" style="width:{{ g.pct }}%"></div></div>
-            </div>
-            <span class="goal-amt">{{ g.symbol }}{{ "{:,.2f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}</span>
-          </div>
-          {% endfor %}
+        {% if entry_count >= 2 %}
+        <div class="card">
+          <h2>Projection — savings, next 12 months (excl. ISA)</h2>
+          <div class="chart-box chart-box--simple"><canvas id="chart-projection"></canvas></div>
+          <p class="proj-line" id="proj-caption"></p>
         </div>
         {% endif %}
-      </div>
-
-      {# ══════════════════ SAVINGS ══════════════════ #}
-      <div id="tab-savings" class="tab-pane{{ '' if active_tab == 'savings' else ' hidden' }}">
-
-        <div class="card">
-          <h2>Accounts over time</h2>
-          {% if entry_count >= 2 %}
-            <div class="chart-box chart-box--md"><canvas id="chart-savings"></canvas></div>
-          {% else %}
-            <p class="no-data">Chart appears once you have two or more entries.</p>
-          {% endif %}
-        </div>
-
-        <div class="card">
-          <h2>Savings momentum</h2>
-          {% if entry_count >= 2 %}
-          <canvas id="chart-savings-rate"></canvas>
-          {% else %}
-          <p class="no-data">Appears with two or more entries.</p>
-          {% endif %}
-        </div>
-
-        <div class="card">
-          <h2>Changes between entries</h2>
-          {% if entry_count >= 2 %}
-          <div class="pd-grid">
-            <div>
-              <div class="pd-item-title"><span class="pd-dot" style="background:#2563eb"></span>Spring</div>
-              <canvas id="chart-pd-revolut-gbp"></canvas>
-            </div>
-            <div>
-              <div class="pd-item-title"><span class="pd-dot" style="background:#0891b2"></span>Zopa</div>
-              <canvas id="chart-pd-zopa"></canvas>
-            </div>
-            <div>
-              <div class="pd-item-title"><span class="pd-dot" style="background:#7c3aed"></span>Revolut sav. (EUR) <span style="font-weight:400;color:var(--text-faint)">£ equiv.</span></div>
-              <canvas id="chart-pd-revolut-eur"></canvas>
-            </div>
-            <div>
-              <div class="pd-item-title"><span class="pd-dot" style="background:#d97706"></span>Revolut car (EUR) <span style="font-weight:400;color:var(--text-faint)">£ equiv.</span></div>
-              <canvas id="chart-pd-car-eur"></canvas>
-            </div>
-            <div>
-              <div class="pd-item-title"><span class="pd-dot" style="background:#059669"></span>Emergency Fund (EUR) <span style="font-weight:400;color:var(--text-faint)">£ equiv.</span></div>
-              <canvas id="chart-pd-emergency"></canvas>
-            </div>
-            <div>
-              <div class="pd-item-title"><span class="pd-dot" style="background:#1e293b"></span>Total savings</div>
-              <canvas id="chart-pd-total"></canvas>
-            </div>
-          </div>
-          {% else %}
-          <p class="no-data">Appears with two or more entries.</p>
-          {% endif %}
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <h2>Current allocation</h2>
-            {% if entry_count >= 1 %}
-              <canvas id="chart-alloc"></canvas>
-            {% else %}
-              <p class="no-data">No data yet.</p>
-            {% endif %}
-          </div>
-
-          {% if savings_growth %}
-          <div class="card">
-            <h2>Growth since {{ first_date }}</h2>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Account</th><th>Now</th><th>Change</th><th>%</th></tr></thead>
-                <tbody>
-                  {% for r in savings_growth %}
-                  <tr{% if r.is_total is defined and r.is_total %} class="total-row"{% endif %}>
-                    <td>{{ r.name }}</td>
-                    <td>{{ r.symbol }}{{ "{:,.2f}".format(r.current) }}</td>
-                    <td class="{{ 'up' if r.up else 'down' }}">{{ "+" if r.up else "" }}{{ r.symbol }}{{ "{:,.2f}".format(r.change) }}</td>
-                    <td class="{{ 'up' if r.up else 'down' }}">{{ r.pct }}</td>
-                  </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          {% endif %}
-        </div>
 
         {% if goals %}
         <div class="goals-dark">
@@ -416,40 +441,7 @@
         {% endif %}
       </div>
 
-      {# ══════════════════ ISA ══════════════════ #}
-      <div id="tab-isa" class="tab-pane{{ '' if active_tab == 'isa' else ' hidden' }}">
 
-        {% if isa_summary %}
-        <div class="stat-grid">
-          <div class="stat-card">
-            <div class="stat-label">Current value</div>
-            <div class="stat-value">£{{ "{:,.0f}".format(isa_summary.current) }}</div>
-            <div class="stat-sub">Freetrade ISA</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Return since {{ isa_summary.first_date }}</div>
-            <div class="stat-value {{ 'stat-up' if isa_summary.up else 'stat-down' }}">{{ isa_summary.pct }}</div>
-            <div class="stat-sub">
-              {% if isa_summary.pct != "—" %}{{ "+" if isa_summary.change >= 0 else "−" }}£{{ "{:,.0f}".format(isa_summary.change | abs) }} absolute{% else %}add a second entry to see growth{% endif %}
-            </div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">First recorded</div>
-            <div class="stat-value">£{{ "{:,.0f}".format(isa_summary.first) }}</div>
-            <div class="stat-sub">{{ isa_summary.first_date }}</div>
-          </div>
-        </div>
-        {% endif %}
-
-        <div class="card">
-          <h2>Freetrade ISA over time</h2>
-          {% if entry_count >= 2 %}
-            <div class="chart-box chart-box--md"><canvas id="chart-isa"></canvas></div>
-          {% else %}
-            <p class="no-data">Chart appears once you have two or more entries.</p>
-          {% endif %}
-        </div>
-      </div>
 
       {# ══════════════════ CASH FLOW ══════════════════ #}
       <div id="tab-cashflow" class="tab-pane{{ '' if active_tab == 'cashflow' else ' hidden' }}">
@@ -459,10 +451,10 @@
           {% if cashflow.income or cashflow.outflows %}
             <div class="cf-plot-wrap"><div id="cf-plot"></div></div>
             <p class="cf-caption">
-              Total in <strong>€{{ "{:,.0f}".format(cashflow.total_in) }}</strong> ·
-              total allocated <strong>€{{ "{:,.0f}".format(cashflow.total_out) }}</strong>
+              Total in <strong>£{{ "{:,.0f}".format(cashflow.total_in) }}</strong> ·
+              total allocated <strong>£{{ "{:,.0f}".format(cashflow.total_out) }}</strong>
               {% if cashflow.gap != 0 %}
-                · <span class="cf-gap">{{ "shortfall" if cashflow.gap < 0 else "unallocated" }} of €{{ "{:,.0f}".format(cashflow.gap | abs) }}</span>
+                · <span class="cf-gap">{{ "shortfall" if cashflow.gap < 0 else "unallocated" }} of £{{ "{:,.0f}".format(cashflow.gap | abs) }}</span>
               {% endif %}.
             </p>
 
@@ -473,14 +465,126 @@
               <div class="nws-seg savings" style="width:{{ nws.savings_pct }}%">{% if nws.savings_pct > 8 %}{{ nws.savings_pct }}%{% endif %}</div>
             </div>
             <div class="nws-legend">
-              <span><span class="nws-dot" style="background:#2c2a26"></span>Needs — {{ nws.needs_pct }}% (€{{ "{:,.0f}".format(nws.needs_amt) }})</span>
-              <span><span class="nws-dot" style="background:var(--accent)"></span>Wants — {{ nws.wants_pct }}% (€{{ "{:,.0f}".format(nws.wants_amt) }})</span>
-              <span><span class="nws-dot" style="background:var(--text)"></span>Savings — {{ nws.savings_pct }}% (€{{ "{:,.0f}".format(nws.savings_amt) }})</span>
+              <span><span class="nws-dot" style="background:#2c2a26"></span>Needs — {{ nws.needs_pct }}% (£{{ "{:,.0f}".format(nws.needs_amt) }})</span>
+              <span><span class="nws-dot" style="background:var(--accent)"></span>Wants — {{ nws.wants_pct }}% (£{{ "{:,.0f}".format(nws.wants_amt) }})</span>
+              <span><span class="nws-dot" style="background:#3c6e71"></span>Savings — {{ nws.savings_pct }}% (£{{ "{:,.0f}".format(nws.savings_amt) }})</span>
             </div>
             {% endif %}
           {% else %}
             <p class="no-data">No cash flow configured yet — add entries to <code>data/cashflow.json</code>.</p>
           {% endif %}
+        </div>
+      </div>
+
+      {# ══════════════════ INCOME & TAX ══════════════════ #}
+      <div id="tab-tax" class="tab-pane{{ '' if active_tab == 'tax' else ' hidden' }}">
+        <div class="page-subtitle">Income, invoices &amp; tax set-aside · Portugal → UK</div>
+        <p class="cf-caption" style="margin-top:-8px;margin-bottom:18px;">
+          Rate €{{ "%.2f"|format(tax_settings.eur_per_gbp) }}/£1 · UK residence from {{ tax_settings.uk_residence_date }}.
+          Amounts in £ (EUR converted). <strong>Set aside</strong> is a cautious tax buffer on untaxed income
+          (freelance, and valantic once it stops withholding for the UK) — it applies your own rules, it isn't tax advice.
+        </p>
+
+        <div class="card">
+          <h2>Monthly income by source</h2>
+          <p class="cf-caption" style="margin-top:-6px;">Gross £ each month. The dashed line marks the switch to UK tax residence.</p>
+          <div class="tax-chart-wrap"><canvas id="taxIncomeChart"></canvas></div>
+        </div>
+
+        {% for p in tax_periods %}
+        <div class="card">
+          <div class="tax-period-head">
+            <h2 style="margin-bottom:0;">{{ p.period }}</h2>
+            <span class="tax-flag {{ p.country|lower }}">{{ 'Portugal' if p.country == 'PT' else 'UK Self Assessment' }}</span>
+          </div>
+          <div class="tax-stats">
+            <div>
+              <span class="tax-stat-label">Gross income</span>
+              <span class="tax-stat-val">£{{ "{:,.0f}".format(p.gross_gbp) }}</span>
+              {% if p.gross_native_eur %}<span class="tax-stat-sub">€{{ "{:,.0f}".format(p.gross_native_eur) }}</span>{% endif %}
+            </div>
+            <div>
+              <span class="tax-stat-label">Tax withheld</span>
+              <span class="tax-stat-val">€{{ "{:,.0f}".format(p.tax_withheld) }}</span>
+            </div>
+            <div>
+              <span class="tax-stat-label">To set aside</span>
+              <span class="tax-stat-val setaside">£{{ "{:,.0f}".format(p.set_aside) }}</span>
+            </div>
+            <div>
+              <span class="tax-stat-label">Yours to keep</span>
+              <span class="tax-stat-val">£{{ "{:,.0f}".format(p.keep_gbp) }}</span>
+            </div>
+          </div>
+
+          {% if p.gross_gbp > 0 %}
+          <div class="gross-bar" title="How this period's gross income breaks down">
+            {% set g = p.gross_gbp %}
+            {% if p.keep_gbp > 0 %}<div class="gross-seg keep"    style="width:{{ (p.keep_gbp / g * 100) }}%"></div>{% endif %}
+            {% if p.set_aside > 0 %}<div class="gross-seg reserve" style="width:{{ (p.set_aside / g * 100) }}%"></div>{% endif %}
+            {% if p.tax_withheld_gbp > 0 %}<div class="gross-seg irs" style="width:{{ (p.tax_withheld_gbp / g * 100) }}%"></div>{% endif %}
+            {% if p.social_security_gbp > 0 %}<div class="gross-seg ss" style="width:{{ (p.social_security_gbp / g * 100) }}%"></div>{% endif %}
+            {% if p.other_gbp > 0 %}<div class="gross-seg other" style="width:{{ (p.other_gbp / g * 100) }}%"></div>{% endif %}
+          </div>
+          <div class="gross-legend">
+            <span><span class="gross-dot" style="background:#3c6e71"></span>Yours to keep <b>£{{ "{:,.0f}".format(p.keep_gbp) }}</b></span>
+            {% if p.set_aside > 0 %}<span><span class="gross-dot" style="background:var(--accent)"></span>Tax reserve <b>£{{ "{:,.0f}".format(p.set_aside) }}</b></span>{% endif %}
+            {% if p.tax_withheld_gbp > 0 %}<span><span class="gross-dot" style="background:#2c2a26"></span>IRS withheld <b>£{{ "{:,.0f}".format(p.tax_withheld_gbp) }}</b></span>{% endif %}
+            {% if p.social_security_gbp > 0 %}<span><span class="gross-dot" style="background:#a39a89"></span>Social security <b>£{{ "{:,.0f}".format(p.social_security_gbp) }}</b></span>{% endif %}
+            {% if p.other_gbp > 0 %}<span><span class="gross-dot" style="background:#d9d2c6"></span>Other <b>£{{ "{:,.0f}".format(p.other_gbp) }}</b></span>{% endif %}
+          </div>
+          {% endif %}
+
+          <div class="table-wrap" style="margin-top:18px;">
+            <table>
+              <thead><tr><th>Source</th><th>Payments</th><th>Gross</th><th>Set aside</th></tr></thead>
+              <tbody>
+                {% for name, s in p.sources.items() %}
+                <tr>
+                  <td>{{ name }}</td>
+                  <td style="color:var(--text-faint)">{{ s.count }}</td>
+                  <td>£{{ "{:,.2f}".format(s.gross_gbp) }}</td>
+                  <td>£{{ "{:,.2f}".format(s.set_aside) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endfor %}
+
+        <div class="card">
+          <h2>All income &amp; invoices</h2>
+          <p class="cf-caption">Each payslip and invoice, newest first. <span class="est-pill">est</span> = no source PDF on file yet. Hover ⓘ for notes.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Source</th><th>Type</th><th>Invoice</th>
+                  <th>Gross</th><th>£</th><th>Withheld</th><th>Set aside</th><th>Period</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in tax_payments | reverse %}
+                <tr>
+                  <td style="white-space:nowrap;">
+                    {{ r.date }}
+                    {% if r.estimated %}<span class="est-pill">est</span>{% endif %}
+                    {% if r.notes %}<span class="tax-note" title="{{ r.notes }}">ⓘ</span>{% endif %}
+                  </td>
+                  <td>{{ r.source }}</td>
+                  <td class="type-cell">{{ r.type }}</td>
+                  <td style="color:var(--text-faint)">{{ r.invoice_no or '—' }}</td>
+                  <td>{{ '€' if r.currency == 'eur' else '£' }}{{ "{:,.2f}".format(r.gross) }}</td>
+                  <td>£{{ "{:,.2f}".format(r.gross_gbp) }}</td>
+                  <td style="color:var(--text-faint)">{{ ('€' ~ "{:,.0f}".format(r.tax_withheld)) if r.tax_withheld else '—' }}</td>
+                  <td>{{ ('£' ~ "{:,.2f}".format(r.set_aside)) if r.set_aside else '—' }}</td>
+                  <td style="color:var(--text-faint)">{{ r.period }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -515,8 +619,8 @@
             <table>
               <thead>
                 <tr>
-                  <th>Date</th><th>Freetrade ISA</th><th>Spring</th><th>Zopa</th>
-                  <th>Revolut (EUR)</th><th>Car pot (EUR)</th><th>Emerg. fund (EUR)</th><th>Total</th>
+                  <th>Date</th><th>Freetrade ISA</th><th>Jo's Spring</th><th>Kinga's Spring</th>
+                  <th>Tembo</th><th>Santander</th><th>Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -525,10 +629,9 @@
                   <td>{{ e["submitted_at"][:10] }}</td>
                   <td>£{{ "{:,.2f}".format(e["freetrade_isa_gbp"]) }}</td>
                   <td>£{{ "{:,.2f}".format(e["revolut_savings_gbp"]) }}</td>
-                  <td>£{{ "{:,.2f}".format(e["zopa_gbp"]) }}</td>
-                  <td>€{{ "{:,.2f}".format(e["revolut_savings_eur"]) }}</td>
-                  <td>€{{ "{:,.2f}".format(e["revolut_car_eur"]) }}</td>
-                  <td>€{{ "{:,.2f}".format(e["trade_republic_eur"]) }}</td>
+                  <td>£{{ "{:,.2f}".format(e["kinga_spring_gbp"]) }}</td>
+                  <td>£{{ "{:,.2f}".format(e["tembo_savings_gbp"]) }}</td>
+                  <td>£{{ "{:,.2f}".format(e["santander_gbp"]) }}</td>
                   <td class="total-cell">£{{ "{:,.2f}".format(e["total_gbp"]) }}</td>
                 </tr>
                 {% endfor %}
@@ -536,6 +639,27 @@
             </table>
           </div>
         </div>
+
+        {% if retired_accounts %}
+        <div class="card">
+          <h2>Previous accounts</h2>
+          <p class="cf-caption">Closed accounts, frozen at their last known balance — kept here so old money isn't forgotten.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account</th><th>Last balance</th><th>As of</th></tr></thead>
+              <tbody>
+                {% for r in retired_accounts %}
+                <tr>
+                  <td>{{ r.name }}</td>
+                  <td>{{ r.symbol }}{{ "{:,.2f}".format(r.amount) }}{% if r.gbp is defined %} <span style="color:var(--text-faint)">(£{{ "{:,.2f}".format(r.gbp) }})</span>{% endif %}</td>
+                  <td style="color:var(--text-faint)">{{ r.date }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
       </div>
 
       {# ══════════════════ ADD ENTRY ══════════════════ #}
@@ -549,32 +673,52 @@
               <input type="number" name="freetrade_isa_gbp" step="0.01" min="0" placeholder="0.00" required>
             </div>
             <div class="field">
-              <label>Spring savings account <span class="currency-badge">GBP</span></label>
+              <label>Jo's Spring savings account <span class="currency-badge">GBP</span></label>
               <input type="number" name="revolut_savings_gbp" step="0.01" min="0" placeholder="0.00" required>
             </div>
             <div class="field">
-              <label>Zopa savings account <span class="currency-badge">GBP</span></label>
-              <input type="number" name="zopa_gbp" step="0.01" min="0" placeholder="0.00" required>
-            </div>
-
-            <div class="section-label">EUR accounts</div>
-            <div class="field">
-              <label>Revolut savings pot <span class="currency-badge eur">EUR</span></label>
-              <input type="number" name="revolut_savings_eur" step="0.01" min="0" placeholder="0.00" required>
+              <label>Kinga's Spring savings account <span class="currency-badge">GBP</span></label>
+              <input type="number" name="kinga_spring_gbp" step="0.01" min="0" placeholder="0.00" required>
             </div>
             <div class="field">
-              <label>Revolut car pot <span class="currency-badge eur">EUR</span></label>
-              <input type="number" name="revolut_car_eur" step="0.01" min="0" placeholder="0.00" required>
+              <label>Tembo savings (emergency fund) <span class="currency-badge">GBP</span></label>
+              <input type="number" name="tembo_savings_gbp" step="0.01" min="0" placeholder="0.00" required>
             </div>
             <div class="field">
-              <label>Trade Republic emergency fund <span class="currency-badge eur">EUR</span></label>
-              <input type="number" name="trade_republic_eur" step="0.01" min="0" placeholder="0.00" required>
+              <label>Santander regular saver <span class="currency-badge">GBP</span></label>
+              <input type="number" name="santander_gbp" step="0.01" min="0" placeholder="0.00" required>
             </div>
 
             <div class="section-label">Monthly net income <span style="font-weight:500;text-transform:none;letter-spacing:0">— once a month, leave blank otherwise</span></div>
-            <div class="field">
-              <label>This month's net income <span class="currency-badge eur">EUR</span></label>
-              <input type="number" name="monthly_net_salary_eur" step="0.01" min="0" placeholder="optional">
+            <div class="field field-income">
+              <label>Jo's income — Valantic</label>
+              <div class="income-row">
+                <input type="number" name="monthly_net_income_valantic" step="0.01" min="0" placeholder="optional">
+                <select name="monthly_net_income_valantic_currency" class="currency-select">
+                  <option value="eur">EUR</option>
+                  <option value="gbp">GBP</option>
+                </select>
+              </div>
+            </div>
+            <div class="field field-income">
+              <label>Jo's income — blueOASIS</label>
+              <div class="income-row">
+                <input type="number" name="monthly_net_income_blueoasis" step="0.01" min="0" placeholder="optional">
+                <select name="monthly_net_income_blueoasis_currency" class="currency-select">
+                  <option value="eur">EUR</option>
+                  <option value="gbp">GBP</option>
+                </select>
+              </div>
+            </div>
+            <div class="field field-income">
+              <label>Kinga's net income</label>
+              <div class="income-row">
+                <input type="number" name="monthly_net_salary_kinga" step="0.01" min="0" placeholder="optional">
+                <select name="monthly_net_salary_kinga_currency" class="currency-select">
+                  <option value="eur">EUR</option>
+                  <option value="gbp">GBP</option>
+                </select>
+              </div>
             </div>
 
             <button type="submit" class="submit-btn">Submit &amp; send report →</button>
@@ -586,7 +730,40 @@
   </main>
 </div>
 
+{# ══════════════════ EVENT MODAL (add/edit markers for the salary chart) ══════════════════ #}
+<div class="modal-overlay hidden" id="event-modal-overlay">
+  <div class="modal-box">
+    <h3 id="event-modal-title">Add event</h3>
+    <form method="POST" action="/events/add" id="event-form">
+      <input type="hidden" name="id" id="event-form-id">
+      <div class="modal-field">
+        <label>Date</label>
+        <input type="date" name="date" id="event-form-date" required>
+      </div>
+      <div class="modal-field">
+        <label>Description</label>
+        <input type="text" name="text" id="event-form-text" placeholder="e.g. Jo starts new job at Valantic" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-cancel" id="event-modal-cancel">Cancel</button>
+        <button type="submit" class="modal-save">Save</button>
+      </div>
+    </form>
+    {% if events %}
+    <div class="modal-list">
+      {% for e in events %}
+      <div class="modal-list-item" data-id="{{ e.id }}" data-date="{{ e.date }}" data-text="{{ e.text }}">
+        <span>{{ e.date }} — {{ e.text }}</span>
+        <span class="modal-edit-hint">Edit</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <script>
 /* ── Top nav switching ── */
@@ -599,6 +776,7 @@ document.querySelectorAll('.navpill').forEach(function(btn) {
     // Plotly can't size a chart into a display:none container, so (re)draw
     // the Sankey only once its pane is actually visible.
     if (btn.dataset.tab === 'cashflow') renderCashflowPlot();
+    if (btn.dataset.tab === 'tax') renderTaxIncomeChart();
   });
 });
 
@@ -656,45 +834,6 @@ function linReg(ys) {
   return ys.map(function(_,i){ return Math.round((m*i+b)*100)/100; });
 }
 
-/* ── Shared doughnut-with-center-total, reused by Overview's allocation
-   chart and the Savings tab's account breakdown. ── */
-var doughnutCenter = {
-  id: 'doughnutCenter',
-  beforeDraw: function(chart) {
-    if (chart.config.type !== 'doughnut') return;
-    var ca = chart.chartArea, cx = (ca.left + ca.right) / 2, cy = (ca.top + ca.bottom) / 2;
-    var total = chart.data.datasets[0].data.reduce(function(a, b) { return a + b; }, 0);
-    var ctx = chart.ctx;
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillStyle = '#14171f';
-    ctx.fillText(fmtGbp(total), cx, cy - 9);
-    ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.fillStyle = '#9aa0ab';
-    ctx.fillText('total', cx, cy + 10); ctx.restore();
-  }
-};
-function renderDoughnut(elId, labels, values, colors) {
-  var el = document.getElementById(elId);
-  if (!el) return;
-  new Chart(el, {
-    type: 'doughnut', plugins: [doughnutCenter],
-    data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }] },
-    options: {
-      responsive: true, maintainAspectRatio: true, aspectRatio: 1.5, cutout: '68%',
-      plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 8, boxHeight: 8, padding: 12, font: { size: 11 }, color: '#6b7280', usePointStyle: true, pointStyle: 'circle' } },
-        tooltip: {
-          backgroundColor: '#0f172a', titleColor: '#94a3b8', bodyColor: '#e2e8f0', padding: 10, cornerRadius: 8,
-          callbacks: { label: function(ctx) {
-            var total = ctx.dataset.data.reduce(function(a, b) { return a + b; }, 0);
-            var pct = ((ctx.parsed / total) * 100).toFixed(1);
-            return '  ' + fmtGbp(ctx.parsed) + '  (' + pct + '%)';
-          } }
-        }
-      }
-    }
-  });
-}
-
 if (D.dates && D.dates.length >= 1) {
 
 /* ── House chart style, picked from the gallery: #1 (gradient area) + #7
@@ -744,83 +883,42 @@ if (D.dates.length >= 2) {
   });
 }
 
-/* ── Savings line chart (with projection) ── */
-if (D.dates.length >= 2) {
-  new Chart(document.getElementById('chart-savings'), {
+/* ── Projection chart — savings (excl. ISA) actual, plus two 12-month
+   forward lines: "long-term average" (your whole-history pace) vs
+   "recent trend" (just the last few entries), so a real change in how
+   much you're saving each month shows up as the lines visibly diverging. ── */
+if (D.dates.length >= 2 && D.proj_old) {
+  new Chart(document.getElementById('chart-projection'), {
     type: 'line', plugins: [crosshair],
-    data: { labels: D.dates_all || D.dates, datasets: [
-      ds('Spring',              D.revolut_gbp,    '#2563eb'),
-      ds('Zopa',                D.zopa,           '#0891b2'),
-      ds('Revolut sav. (EUR)',  D.revolut_eur,    '#7c3aed'),
-      ds('Revolut car (EUR)',   D.car_eur,        '#d97706'),
-      ds('Emergency Fund',      D.emergency,      '#059669'),
-      houseLineDataset('Total savings', D.savings_total, HOUSE_BLUE, { fill: false, borderWidth: 2.5 }),
-      ds('Projected', D.proj_savings_total || [], '#9aa0ab', {
-        borderDash: [5, 4], borderWidth: 1.5, borderColor: '#9aa0ab', backgroundColor: '#9aa0ab',
-        pointRadius: 3.5, pointBorderWidth: 1.5, pointBackgroundColor: 'white', pointBorderColor: '#9aa0ab',
-      }),
+    data: { labels: D.dates_all, datasets: [
+      houseLineDataset('Savings (actual)', D.savings_total, HOUSE_BLUE, { fill: false }),
+      ds('Long-term average', D.proj_old, '#a39a89', { borderDash: [6, 4], pointRadius: 0 }),
+      ds('Recent trend', D.proj_recent, '#e3672c', { borderDash: [6, 4], pointRadius: 0 }),
     ] },
     options: {
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: LINE_OPTS.plugins,
+      plugins: {
+        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 8, boxHeight: 8, padding: 14, font: { size: 10 }, color: '#716a5c', usePointStyle: true, pointStyle: 'circle' } },
+        tooltip: LINE_OPTS.plugins.tooltip,
+      },
       scales: LINE_OPTS.scales,
     },
   });
+  var cap = document.getElementById('proj-caption');
+  if (cap) {
+    cap.innerHTML = 'Long-term average: <strong>£' + Math.round(D.avg_old_monthly).toLocaleString('en-GB') + '/mo</strong> ·' +
+      ' recent trend (last few entries): <strong>£' + Math.round(D.avg_recent_monthly).toLocaleString('en-GB') + '/mo</strong>.';
+  }
 }
 
-/* ── Savings momentum chart ── */
-if (D.pd_savings_total && D.pd_savings_total.length >= 2) {
-  (function() {
-    var rateEl = document.getElementById('chart-savings-rate');
-    if (!rateEl) return;
-    var rateData = D.pd_savings_total, trend = linReg(rateData);
-    new Chart(rateEl, {
-      type: 'bar',
-      data: { labels: D.period_labels, datasets: [
-        { data: rateData, backgroundColor: rateData.map(function(v, i) {
-            var isLast = i === rateData.length - 1;
-            return (v >= 0 ? '#059669' : '#ef4444') + (isLast ? 'dd' : '88');
-          }), borderRadius: 4, borderSkipped: false, categoryPercentage: 0.45 },
-        { type: 'line', label: '__trend', data: trend, borderColor: '#4f46e5', borderWidth: 1.8, borderDash: [5, 3], pointRadius: 0, fill: false }
-      ] },
-      options: {
-        responsive: true, maintainAspectRatio: true, aspectRatio: 3.8,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#0f172a', titleColor: '#94a3b8', titleFont: { size: 11, weight: '400' },
-            bodyColor: '#e2e8f0', bodyFont: { size: 12 }, padding: 12, cornerRadius: 8, displayColors: false,
-            filter: function(item) { return item.datasetIndex === 0; },
-            callbacks: {
-              title: function(items) { return D.period_labels[items[0].dataIndex]; },
-              label: function(ctx) { var v = ctx.parsed.y; return '  total savings  ' + (v>=0?'+':'−') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); },
-              afterBody: function(items) {
-                var i = items[0].dataIndex, t = trend[i], sign = t >= 0 ? '+' : '−';
-                return ['  trend line  ' + sign + '£' + Math.abs(Math.round(t)).toLocaleString('en-GB')];
-              }
-            }
-          }
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: '#9aa0ab', font: { size: 11 } }, border: { display: false } },
-          y: { grid: { color: '#f8fafc' }, ticks: { color: '#9aa0ab', font: { size: 11 },
-               callback: function(v) { return (v>=0?'':'-') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); } }, border: { display: false } }
-        }
-      }
-    });
-  })();
-}
-
-/* ── Allocation doughnut (Savings tab: per-account) ── */
-renderDoughnut('chart-alloc', D.alloc_labels, D.alloc_values,
-  ['#4f46e5', '#0891b2', '#7c3aed', '#d97706', '#059669']);
-
-/* ── ISA chart ── */
+/* ── Freetrade ISA chart (Overview) — isa_dates_all/isa_all include any
+   pre-tracking history from data/isa_history.json, prepended before the
+   real tracked entries, so it can stretch back further than those go. ── */
 if (D.dates.length >= 2) {
   new Chart(document.getElementById('chart-isa'), {
     type: 'line', plugins: [crosshair],
-    data: { labels: D.dates, datasets: [ houseLineDataset('Freetrade ISA', D.isa) ] },
+    data: { labels: D.isa_dates_all || D.dates, datasets: [ houseLineDataset('Freetrade ISA', D.isa_all || D.isa, '#e3672c') ] },
     options: {
       responsive: true, maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
@@ -830,117 +928,224 @@ if (D.dates.length >= 2) {
   });
 }
 
-/* ── Period-change bar charts ── */
-if (D.period_labels && D.period_labels.length >= 1) {
-  var PD_ACCOUNTS = [
-    { id: 'chart-pd-revolut-gbp', data: D.pd_revolut_gbp, color: '#2563eb' },
-    { id: 'chart-pd-zopa',        data: D.pd_zopa,        color: '#0891b2' },
-    { id: 'chart-pd-revolut-eur', data: D.pd_revolut_eur, color: '#7c3aed' },
-    { id: 'chart-pd-car-eur',     data: D.pd_car_eur,     color: '#d97706' },
-    { id: 'chart-pd-emergency',   data: D.pd_emergency,   color: '#059669' },
-    { id: 'chart-pd-total',       data: D.pd_savings_total, color: '#1e293b' },
+/* ── Allocation bar — total wealth split into ISA / Savings, as its own
+   section (a single segmented pill bar). All accounts are GBP now. ── */
+(function() {
+  var mount = document.getElementById('alloc-bar-mount');
+  if (!mount || !D.isa || !D.isa.length) return;
+  var last = D.isa.length - 1;
+  var isa = D.isa[last];
+  var savings = D.revolut_gbp[last] + D.kinga_spring[last] + D.tembo[last] + D.santander[last];
+  var groups = [
+    { label: 'ISA', value: isa, color: '#e3672c' },
+    { label: 'Savings', value: savings, color: '#7c5cbf' },
   ];
-  PD_ACCOUNTS.forEach(function(acc) {
-    var el = document.getElementById(acc.id);
-    if (!el || !acc.data || !acc.data.length) return;
-    var sum = acc.data.reduce(function(a, b) { return a + b; }, 0), avg = sum / acc.data.length;
-    var avgArr = acc.data.map(function() { return Math.round(avg * 100) / 100; });
-    new Chart(el, {
-      type: 'bar',
-      data: { labels: D.period_short, datasets: [
-        { data: acc.data, backgroundColor: acc.data.map(function(v, i) {
-            var base = v >= 0 ? acc.color : '#ef4444';
-            return base + (i === acc.data.length - 1 ? 'dd' : '66');
-          }), borderRadius: 3, borderSkipped: false, categoryPercentage: 0.55 },
-        { type: 'line', label: '__avg', data: avgArr, borderColor: '#cbd5e1', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0, fill: false }
-      ] },
+  var total = isa + savings;
+  if (!total) return;
+  var bar = ['<div class="alloc-bar">'];
+  var legend = ['<div class="alloc-legend">'];
+  groups.forEach(function(g) {
+    var pct = g.value / total * 100;
+    bar.push('<div class="alloc-seg" style="width:' + pct + '%;background:' + g.color + '"></div>');
+    legend.push('<span><span class="nws-dot" style="background:' + g.color + '"></span>' + g.label + ' — ' + pct.toFixed(1) + '% (£' + Math.round(g.value).toLocaleString('en-GB') + ')</span>');
+  });
+  bar.push('</div>'); legend.push('</div>');
+  mount.innerHTML = bar.join('') + legend.join('');
+})();
+
+/* ── Accounts list: click a row to expand a small history chart ──
+   Lazy-built on first expand (same reason as the Cash Flow Sankey —
+   Chart.js can't size a canvas that's still display:none), and built
+   once per row, reused on later toggles. ── */
+document.querySelectorAll('.acct-item').forEach(function(item) {
+  var row = item.querySelector('.acct-row');
+  var seriesKey = row.dataset.series;
+  var data = seriesKey ? D[seriesKey] : null;
+  if (!data || data.length < 2) { row.style.cursor = 'default'; row.querySelector('.acct-chevron').style.display = 'none'; return; }
+
+  var symbol = row.dataset.symbol;
+  function fmtAcct(v) { return symbol + Math.round(v).toLocaleString('en-GB'); }
+  var built = false;
+  row.addEventListener('click', function() {
+    item.classList.toggle('open');
+    if (built) return;
+    built = true;
+    var canvas = item.querySelector('canvas');
+    new Chart(canvas, {
+      type: 'line', plugins: [crosshair],
+      data: { labels: D.dates, datasets: [ houseLineDataset(row.querySelector('.acct-name').textContent, data) ] },
       options: {
-        responsive: true, maintainAspectRatio: true, aspectRatio: 2.1,
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#0f172a', titleColor: '#94a3b8', titleFont: { size: 11, weight: '400' },
-            bodyColor: '#e2e8f0', bodyFont: { size: 12 }, padding: 12, cornerRadius: 8, displayColors: false,
-            filter: function(item) { return item.datasetIndex === 0; },
-            callbacks: {
-              title: function(items) { return D.period_labels[items[0].dataIndex]; },
-              label: function(ctx) { var v = ctx.parsed.y, sign = v >= 0 ? '+' : '−'; return '  ' + sign + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); },
-              afterBody: function(items) {
-                var v = items[0].parsed.y, diff = v - avg, avgSign = avg >= 0 ? '+' : '−', diffSign = diff >= 0 ? '+' : '−';
-                return ['  avg ' + avgSign + '£' + Math.abs(Math.round(avg)).toLocaleString('en-GB') + '   (' + diffSign + '£' + Math.abs(Math.round(diff)).toLocaleString('en-GB') + ' vs avg)'];
-              }
-            }
+            backgroundColor: '#19160f', titleColor: '#a39a89', titleFont: { size: 11, weight: '400' },
+            bodyColor: '#fff', bodyFont: { size: 12 }, padding: 8, cornerRadius: 6, displayColors: false,
+            callbacks: { label: function(ctx) { return '  ' + fmtAcct(ctx.parsed.y); } }
           }
         },
         scales: {
-          x: { grid: { display: false }, ticks: { color: '#9aa0ab', font: { size: 10 }, maxRotation: 0 }, border: { display: false } },
-          y: { grid: { color: '#f8fafc' }, ticks: { color: '#9aa0ab', font: { size: 10 },
-               callback: function(v) { var s = v >= 0 ? '' : '−'; return s + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB'); } }, border: { display: false } }
-        }
+          x: { grid: { display: false }, ticks: { color: '#a39a89', font: { size: 9 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 5 }, border: { display: false } },
+          y: { grid: { color: '#ece6dc' }, ticks: { color: '#a39a89', font: { size: 9 }, maxTicksLimit: 4, callback: fmtAcct }, border: { display: false } },
+        },
       }
     });
   });
-}
+});
 
 } /* end if D.dates */
 
-/* ── Monthly net income (Overview) — a real Earning-Overview-style bar
-   chart: muted gray bars, the latest month highlighted in the brand
-   orange, sourced from data/salary.json via the Add Entry form. Income is
-   never negative, so the y-axis always starts at a real zero baseline. ── */
+/* ── Monthly net income (Overview) — a stacked bar chart split by person
+   (Jo/Kinga), sourced from data/salary.json via the Add Entry form. Each
+   person's amount can be logged in EUR or GBP and is converted to £ for
+   display server-side. Income is never negative, so the y-axis always
+   starts at a real zero baseline. ── */
 (function() {
   var SAL = {{ salary_json | safe }};
   var el = document.getElementById('chart-salary');
   if (!el || !SAL.labels || !SAL.labels.length) return;
-  var n = SAL.labels.length;
-  function fmtEur(v) { return '€' + Math.round(v).toLocaleString('en-GB'); }
+  function fmtSal(v) { return '£' + Math.round(v).toLocaleString('en-GB'); }
 
-  // Split each bar into a tall body + a skinny line on top, so every
-  // column gets a thin highlight instead of being one flat block.
-  var cap = 70;
-  var bodies = SAL.values.map(function(v) { return Math.max(v - cap, 0); });
-  var caps = SAL.values.map(function(v) { return Math.min(v, cap); });
+  // Event markers (e.g. "Jo starts new job at Valantic") — dashed vertical
+  // lines on the month they happened, so a jump in the bars has a reason
+  // attached right next to it instead of living only in chat history.
+  var eventAnnotations = {};
+  (SAL.events || []).forEach(function(e, i) {
+    var idx = SAL.labels.indexOf(e.month_label);
+    eventAnnotations['evt' + i] = {
+      type: 'line',
+      scaleID: 'x',
+      value: idx - 0.5, // the boundary between the previous bar and this one
+
+      borderColor: '#a39a89',
+      borderWidth: 1,
+      borderDash: [4, 4],
+      label: {
+        display: true,
+        content: e.text,
+        position: 'start',
+        rotation: -90,
+        xAdjust: -8,
+        color: '#716a5c',
+        font: { size: 9, weight: '400' },
+        backgroundColor: 'rgba(0,0,0,0)',
+      },
+    };
+  });
 
   new Chart(el, {
     type: 'bar',
     data: { labels: SAL.labels, datasets: [
       {
-        label: 'body', data: bodies,
-        backgroundColor: SAL.values.map(function(_, i) { return i === n - 1 ? '#e3672c' : '#e4ded3'; }),
+        label: 'Jo', data: SAL.jo,
+        backgroundColor: '#e3672c',
         borderRadius: 0, borderSkipped: false, categoryPercentage: 0.82, barPercentage: 1.0, stack: 's',
       },
       {
-        label: 'cap', data: caps,
-        backgroundColor: SAL.values.map(function(_, i) { return i === n - 1 ? '#f6b088' : '#c9551f'; }),
+        label: 'Kinga', data: SAL.kinga,
+        backgroundColor: '#3c6e71',
         borderRadius: 0, borderSkipped: false, categoryPercentage: 0.82, barPercentage: 1.0, stack: 's',
       },
     ] },
     options: {
       responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { display: false },
+        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 8, boxHeight: 8, padding: 14, font: { size: 10 }, color: '#716a5c', usePointStyle: true, pointStyle: 'circle' } },
         tooltip: {
+          mode: 'index', intersect: false,
           backgroundColor: '#19160f', titleColor: '#a39a89', titleFont: { size: 11, weight: '400' },
           bodyColor: '#fff', bodyFont: { size: 12 }, padding: 10, cornerRadius: 8, displayColors: false,
-          filter: function(item) { return item.datasetIndex === 0; },
           callbacks: {
             title: function(items) { return SAL.labels[items[0].dataIndex]; },
-            label: function(ctx) { return '  ' + fmtEur(SAL.values[ctx.dataIndex]); },
-          }
-        }
+            label: function(ctx) { return '  ' + ctx.dataset.label + ': ' + fmtSal(ctx.parsed.y); },
+            footer: function(items) {
+              var total = items.reduce(function(sum, item) { return sum + item.parsed.y; }, 0);
+              return 'Total: ' + fmtSal(total);
+            },
+          },
+          footerColor: '#a39a89', footerFont: { size: 11, weight: '400' },
+        },
+        annotation: { annotations: eventAnnotations },
       },
       scales: {
         x: { stacked: true, grid: { display: false }, ticks: { color: '#a39a89', font: { size: 10 } }, border: { display: false } },
         y: {
-          stacked: true, beginAtZero: true,
+          stacked: true, min: 0, max: 10000,
           grid: { color: '#ece6dc' },
-          ticks: { color: '#a39a89', font: { size: 10 }, callback: function(v) { return fmtEur(v); } },
+          ticks: { color: '#a39a89', font: { size: 10 }, callback: function(v) { return fmtSal(v); } },
           border: { display: false },
         },
       }
     }
   });
 })();
+
+/* ── Income & Tax: monthly gross by source. Lazily drawn when the tab is
+   shown (Chart.js can't size into a hidden pane). ── */
+var TAXMI = {{ tax_monthly_json | safe }};
+var taxIncomeChart = null;
+function renderTaxIncomeChart() {
+  var el = document.getElementById('taxIncomeChart');
+  if (!el || taxIncomeChart || !TAXMI.labels || !TAXMI.labels.length) return;
+  function fmtTax(v) { return '£' + Math.round(v).toLocaleString('en-GB'); }
+  var palette = { valantic: '#3c6e71', blueOASIS: '#e3672c' };
+  var fallback = ['#a39a89', '#9a7126', '#2c2a26'];
+  var datasets = TAXMI.series.map(function(s, i) {
+    return {
+      label: s.source, data: s.values,
+      backgroundColor: palette[s.source] || fallback[i % fallback.length],
+      borderRadius: 0, borderSkipped: false, categoryPercentage: 0.82, barPercentage: 1.0, stack: 's',
+    };
+  });
+
+  var annotations = {};
+  if (TAXMI.residence_marker !== null && TAXMI.residence_marker !== undefined) {
+    annotations.residence = {
+      type: 'line', scaleID: 'x', value: TAXMI.residence_marker,
+      borderColor: '#716a5c', borderWidth: 1, borderDash: [4, 4],
+      label: { display: true, content: 'UK tax resident', position: 'start', rotation: -90,
+               xAdjust: -8, color: '#716a5c', font: { size: 9, weight: '400' }, backgroundColor: 'rgba(0,0,0,0)' },
+    };
+  }
+
+  taxIncomeChart = new Chart(el, {
+    type: 'bar',
+    data: { labels: TAXMI.labels, datasets: datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: true, position: 'top', align: 'end', labels: { boxWidth: 8, boxHeight: 8, padding: 14, font: { size: 10 }, color: '#716a5c', usePointStyle: true, pointStyle: 'circle' } },
+        tooltip: {
+          mode: 'index', intersect: false,
+          backgroundColor: '#19160f', titleColor: '#a39a89', titleFont: { size: 11, weight: '400' },
+          bodyColor: '#fff', bodyFont: { size: 12 }, padding: 10, cornerRadius: 8, displayColors: false,
+          callbacks: {
+            title: function(items) { return TAXMI.labels[items[0].dataIndex]; },
+            label: function(ctx) { return '  ' + ctx.dataset.label + ': ' + fmtTax(ctx.parsed.y); },
+            footer: function(items) {
+              var total = items.reduce(function(sum, item) { return sum + item.parsed.y; }, 0);
+              return 'Total: ' + fmtTax(total);
+            },
+          },
+          footerColor: '#a39a89', footerFont: { size: 11, weight: '400' },
+        },
+        annotation: { annotations: annotations },
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { color: '#a39a89', font: { size: 10 } }, border: { display: false } },
+        y: { stacked: true, beginAtZero: true, grid: { color: '#ece6dc' },
+             ticks: { color: '#a39a89', font: { size: 10 }, callback: function(v) { return fmtTax(v); } },
+             border: { display: false } },
+      }
+    }
+  });
+}
+if (!document.getElementById('tab-tax').classList.contains('hidden')) {
+  renderTaxIncomeChart();
+}
 
 /* ── Cash flow diagram — a real Sankey, via Plotly.js. Node/link layout
    (which sources feed the merge node, which buckets split further) is
@@ -960,14 +1165,14 @@ function renderCashflowPlot() {
       line: { width: 0 },
       label: SK.labels,
       color: SK.colors,
-      hovertemplate: '%{label}<br>€%{value:,.0f}<extra></extra>',
+      hovertemplate: '%{label}<br>£%{value:,.0f}<extra></extra>',
     },
     link: {
       source: SK.source,
       target: SK.target,
       value: SK.value,
       color: SK.link_colors,
-      hovertemplate: '€%{value:,.0f}<extra></extra>',
+      hovertemplate: '£%{value:,.0f}<extra></extra>',
     },
   }], {
     font: { family: '-apple-system, BlinkMacSystemFont, sans-serif', size: 12, color: '#14171f' },
@@ -986,6 +1191,49 @@ function renderCashflowPlot() {
 if (!document.getElementById('tab-cashflow').classList.contains('hidden')) {
   renderCashflowPlot();
 }
+
+/* ── "+ Event" modal: add/edit the salary chart's dashed markers ── */
+(function() {
+  var overlay = document.getElementById('event-modal-overlay');
+  var openBtn = document.getElementById('open-event-modal');
+  var cancelBtn = document.getElementById('event-modal-cancel');
+  var form = document.getElementById('event-form');
+  var title = document.getElementById('event-modal-title');
+  var idField = document.getElementById('event-form-id');
+  var dateField = document.getElementById('event-form-date');
+  var textField = document.getElementById('event-form-text');
+  if (!overlay || !openBtn) return;
+
+  function openForAdd() {
+    title.textContent = 'Add event';
+    form.action = '/events/add';
+    idField.value = '';
+    dateField.value = '';
+    textField.value = '';
+    overlay.classList.remove('hidden');
+    dateField.focus();
+  }
+  function openForEdit(id, date, text) {
+    title.textContent = 'Edit event';
+    form.action = '/events/edit';
+    idField.value = id;
+    dateField.value = date;
+    textField.value = text;
+    overlay.classList.remove('hidden');
+    textField.focus();
+  }
+  function close() { overlay.classList.add('hidden'); }
+
+  openBtn.addEventListener('click', openForAdd);
+  cancelBtn.addEventListener('click', close);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
+
+  document.querySelectorAll('.modal-list-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      openForEdit(item.dataset.id, item.dataset.date, item.dataset.text);
+    });
+  });
+})();
 </script>
 </body>
 </html>

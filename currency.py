@@ -19,7 +19,10 @@ def compute_total_gbp(form: dict, rate: float) -> float:
     gbp = (
         form["freetrade_isa_gbp"]
         + form["revolut_savings_gbp"]
+        + form["kinga_spring_gbp"]
         + form["zopa_gbp"]
+        + form["tembo_savings_gbp"]
+        + form["santander_gbp"]
     )
     eur = (
         form["revolut_savings_eur"]

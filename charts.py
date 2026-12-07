@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from datetime import datetime
 
-COLORS = ["#2563eb", "#7c3aed", "#0891b2", "#059669", "#d97706", "#dc2626"]
+COLORS = ["#e3672c", "#7c5cbf", "#ca8a04", "#2c6e63", "#c9551f", "#1f8a4c"]
 
 
 def _parse_date(entry) -> datetime:
@@ -15,7 +15,7 @@ def _parse_date(entry) -> datetime:
 
 def _to_png_b64(fig) -> str:
     buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=130)
+    fig.savefig(buf, format="png", dpi=160, facecolor=fig.get_facecolor())
     plt.close(fig)
     buf.seek(0)
     return base64.b64encode(buf.read()).decode()
@@ -26,31 +26,32 @@ def wealth_over_time_chart(entries) -> str:
         return ""
 
     dates = [_parse_date(e) for e in entries]
-    totals = [e["total_gbp"] for e in entries]
-    ex_isa = [e["total_gbp"] - e["freetrade_isa_gbp"] for e in entries]
+    totals = [e["total_gbp"] - e["freetrade_isa_gbp"] for e in entries]
 
-    fig, ax = plt.subplots(figsize=(8, 4))
+    fig, ax = plt.subplots(figsize=(8, 4), dpi=160)
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#ffffff")
 
-    ax.plot(dates, totals, marker="o", linewidth=2, color="#2563eb",
-            markersize=4, label="Total wealth")
-    ax.fill_between(dates, totals, alpha=0.06, color="#2563eb")
+    ax.plot(dates, totals, linewidth=2.6, color="#e3672c",
+            solid_capstyle="round", zorder=3)
+    ax.plot(dates[-1], totals[-1], marker="o", markersize=7,
+            color="#e3672c", markeredgecolor="#ffffff", markeredgewidth=1.5, zorder=4)
 
-    ax.plot(dates, ex_isa, marker="o", linewidth=2, color="#059669",
-            markersize=4, label="Excl. Freetrade ISA", linestyle="--")
-    ax.fill_between(dates, ex_isa, alpha=0.06, color="#059669")
+    ax.fill_between(dates, totals, min(totals) * 0.98 if min(totals) > 0 else 0,
+                     color="#e3672c", alpha=0.08, zorder=2)
 
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m/%Y"))
-    ax.xaxis.set_major_locator(mdates.AutoDateLocator())
-    fig.autofmt_xdate()
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=7))
+    fig.autofmt_xdate(rotation=0, ha="center")
 
-    ax.set_ylabel("GBP £", fontsize=10)
-    ax.set_title("Wealth Over Time", fontsize=13, fontweight="bold")
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"£{x:,.0f}"))
-    ax.grid(axis="y", linestyle="--", alpha=0.4)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(fontsize=9, frameon=False)
+    ax.tick_params(axis="both", labelsize=9, colors="#716a5c", length=0)
+    ax.grid(axis="y", linestyle="-", linewidth=0.8, color="#ece6dc", zorder=1)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.margins(x=0.03, y=0.15)
 
-    plt.tight_layout()
+    plt.tight_layout(pad=1.2)
     return _to_png_b64(fig)
 
 
@@ -61,11 +62,11 @@ def savings_over_time_chart(entries) -> str:
     dates = [_parse_date(e) for e in entries]
 
     series = [
-        ("Spring",             [e["revolut_savings_gbp"] for e in entries],                              "#2563eb"),
-        ("Zopa",               [e["zopa_gbp"] for e in entries],                                         "#0891b2"),
-        ("Revolut sav. (EUR)", [e["revolut_savings_eur"] * e["eur_to_gbp_rate"] for e in entries],       "#7c3aed"),
-        ("Revolut car (EUR)",  [e["revolut_car_eur"]     * e["eur_to_gbp_rate"] for e in entries],       "#d97706"),
-        ("Emergency Fund",     [e["trade_republic_eur"]  * e["eur_to_gbp_rate"] for e in entries],       "#059669"),
+        ("Spring",             [e["revolut_savings_gbp"] for e in entries],                              "#7c5cbf"),
+        ("Zopa",               [e["zopa_gbp"] for e in entries],                                         "#ca8a04"),
+        ("Revolut sav. (EUR)", [e["revolut_savings_eur"] * e["eur_to_gbp_rate"] for e in entries],       "#2c6e63"),
+        ("Revolut car (EUR)",  [e["revolut_car_eur"]     * e["eur_to_gbp_rate"] for e in entries],       "#c9551f"),
+        ("Emergency Fund",     [e["trade_republic_eur"]  * e["eur_to_gbp_rate"] for e in entries],       "#1f8a4c"),
     ]
     totals = [
         e["revolut_savings_gbp"] + e["zopa_gbp"] +
@@ -76,7 +77,7 @@ def savings_over_time_chart(entries) -> str:
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for label, values, color in series:
         ax.plot(dates, values, marker="o", linewidth=1.8, color=color, markersize=4, label=label)
-    ax.plot(dates, totals, marker="s", linewidth=2.5, color="#1e293b",
+    ax.plot(dates, totals, marker="s", linewidth=2.5, color="#17140f",
             markersize=5, label="Total savings", linestyle="--", zorder=5)
 
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m/%y"))
@@ -100,8 +101,8 @@ def isa_over_time_chart(entries) -> str:
     values = [e["freetrade_isa_gbp"] for e in entries]
 
     fig, ax = plt.subplots(figsize=(8, 3.5))
-    ax.plot(dates, values, marker="o", linewidth=2, color="#7c3aed", markersize=5)
-    ax.fill_between(dates, values, alpha=0.08, color="#7c3aed")
+    ax.plot(dates, values, marker="o", linewidth=2, color="#e3672c", markersize=5)
+    ax.fill_between(dates, values, alpha=0.08, color="#e3672c")
 
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m/%y"))
     ax.xaxis.set_major_locator(mdates.AutoDateLocator())
