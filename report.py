@@ -1,7 +1,7 @@
 from datetime import datetime
 from jinja2 import Environment, FileSystemLoader
 import os
-from charts import wealth_over_time_chart, breakdown_pie_chart
+from charts import wealth_over_time_chart
 from goals import get_goals
 
 _env = Environment(loader=FileSystemLoader(os.path.join(os.path.dirname(__file__), "templates")))
@@ -42,34 +42,28 @@ def _build_changes(current_entry, prev, rate: float) -> list[dict] | None:
             "previous": prev["freetrade_isa_gbp"],
         },
         {
-            "name": "Spring",
+            "name": "Jo's Spring",
             "symbol": "£",
             "current": current_entry["revolut_savings_gbp"],
             "previous": prev["revolut_savings_gbp"],
         },
         {
-            "name": "Zopa savings",
+            "name": "Kinga's Spring",
             "symbol": "£",
-            "current": current_entry["zopa_gbp"],
-            "previous": prev["zopa_gbp"],
+            "current": current_entry["kinga_spring_gbp"],
+            "previous": prev["kinga_spring_gbp"],
         },
         {
-            "name": "Revolut savings (EUR)",
-            "symbol": "€",
-            "current": current_entry["revolut_savings_eur"],
-            "previous": prev["revolut_savings_eur"],
+            "name": "Tembo (emergency fund)",
+            "symbol": "£",
+            "current": current_entry["tembo_savings_gbp"],
+            "previous": prev["tembo_savings_gbp"],
         },
         {
-            "name": "Revolut car pot (EUR)",
-            "symbol": "€",
-            "current": current_entry["revolut_car_eur"],
-            "previous": prev["revolut_car_eur"],
-        },
-        {
-            "name": "Emergency fund (EUR)",
-            "symbol": "€",
-            "current": current_entry["trade_republic_eur"],
-            "previous": prev["trade_republic_eur"],
+            "name": "Santander",
+            "symbol": "£",
+            "current": current_entry["santander_gbp"],
+            "previous": prev["santander_gbp"],
         },
     ]
 
@@ -88,31 +82,31 @@ def _build_outflow(current_entry, prev, rate: float) -> dict | None:
 
     savings_accounts = [
         {
-            "name": "Emergency fund (EUR)",
-            "symbol": "€",
-            "current": current_entry["trade_republic_eur"],
-            "previous": prev["trade_republic_eur"],
-            "to_gbp": rate,
+            "name": "Tembo (emergency fund)",
+            "symbol": "£",
+            "current": current_entry["tembo_savings_gbp"],
+            "previous": prev["tembo_savings_gbp"],
+            "to_gbp": 1.0,
         },
         {
-            "name": "Revolut savings (EUR)",
-            "symbol": "€",
-            "current": current_entry["revolut_savings_eur"],
-            "previous": prev["revolut_savings_eur"],
-            "to_gbp": rate,
-        },
-        {
-            "name": "Revolut car pot (EUR)",
-            "symbol": "€",
-            "current": current_entry["revolut_car_eur"],
-            "previous": prev["revolut_car_eur"],
-            "to_gbp": rate,
-        },
-        {
-            "name": "Spring",
+            "name": "Jo's Spring",
             "symbol": "£",
             "current": current_entry["revolut_savings_gbp"],
             "previous": prev["revolut_savings_gbp"],
+            "to_gbp": 1.0,
+        },
+        {
+            "name": "Kinga's Spring",
+            "symbol": "£",
+            "current": current_entry["kinga_spring_gbp"],
+            "previous": prev["kinga_spring_gbp"],
+            "to_gbp": 1.0,
+        },
+        {
+            "name": "Santander",
+            "symbol": "£",
+            "current": current_entry["santander_gbp"],
+            "previous": prev["santander_gbp"],
             "to_gbp": 1.0,
         },
     ]
@@ -154,29 +148,24 @@ def build_report_html(current_entry, all_entries, rate: float) -> str:
             "gbp": current_entry["freetrade_isa_gbp"],
         },
         {
-            "name": "Spring",
+            "name": "Jo's Spring",
             "original": f"£{current_entry['revolut_savings_gbp']:,.2f}",
             "gbp": current_entry["revolut_savings_gbp"],
         },
         {
-            "name": "Zopa savings",
-            "original": f"£{current_entry['zopa_gbp']:,.2f}",
-            "gbp": current_entry["zopa_gbp"],
+            "name": "Kinga's Spring",
+            "original": f"£{current_entry['kinga_spring_gbp']:,.2f}",
+            "gbp": current_entry["kinga_spring_gbp"],
         },
         {
-            "name": "Revolut savings (EUR)",
-            "original": f"€{current_entry['revolut_savings_eur']:,.2f}",
-            "gbp": round(current_entry["revolut_savings_eur"] * rate, 2),
+            "name": "Tembo (emergency fund)",
+            "original": f"£{current_entry['tembo_savings_gbp']:,.2f}",
+            "gbp": current_entry["tembo_savings_gbp"],
         },
         {
-            "name": "Revolut car pot (EUR)",
-            "original": f"€{current_entry['revolut_car_eur']:,.2f}",
-            "gbp": round(current_entry["revolut_car_eur"] * rate, 2),
-        },
-        {
-            "name": "Trade Republic emergency fund",
-            "original": f"€{current_entry['trade_republic_eur']:,.2f}",
-            "gbp": round(current_entry["trade_republic_eur"] * rate, 2),
+            "name": "Santander",
+            "original": f"£{current_entry['santander_gbp']:,.2f}",
+            "gbp": current_entry["santander_gbp"],
         },
     ]
 
@@ -184,7 +173,6 @@ def build_report_html(current_entry, all_entries, rate: float) -> str:
     changes = _build_changes(current_entry, prev, rate)
     outflow = _build_outflow(current_entry, prev, rate)
     chart_total = wealth_over_time_chart(entries_list)
-    chart_breakdown = breakdown_pie_chart(accounts)
     goals = get_goals(current_entry)
 
     template = _env.get_template("report_email.html")
@@ -200,6 +188,5 @@ def build_report_html(current_entry, all_entries, rate: float) -> str:
         outflow=outflow,
         rate=rate,
         chart_total=chart_total,
-        chart_breakdown=chart_breakdown,
         goals=goals,
     )

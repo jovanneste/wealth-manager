@@ -27,6 +27,19 @@ def init_db():
                 total_gbp REAL NOT NULL
             )
         """)
+        # All EUR accounts (Revolut savings/car pots, Trade Republic) closed
+        # when Jo moved to the UK — their balances stay frozen in old rows
+        # as a historical record. The emergency fund now lives in Tembo
+        # Savings (GBP), tracked in this new column going forward.
+        cols = [row["name"] for row in conn.execute("PRAGMA table_info(entries)")]
+        if "tembo_savings_gbp" not in cols:
+            conn.execute("ALTER TABLE entries ADD COLUMN tembo_savings_gbp REAL NOT NULL DEFAULT 0")
+        if "santander_gbp" not in cols:
+            conn.execute("ALTER TABLE entries ADD COLUMN santander_gbp REAL NOT NULL DEFAULT 0")
+        # revolut_savings_gbp is now Jo's Spring specifically — Kinga gets
+        # her own Spring balance tracked separately here.
+        if "kinga_spring_gbp" not in cols:
+            conn.execute("ALTER TABLE entries ADD COLUMN kinga_spring_gbp REAL NOT NULL DEFAULT 0")
 
 
 def insert_entry(data: dict) -> int:
@@ -35,8 +48,9 @@ def insert_entry(data: dict) -> int:
             INSERT INTO entries (
                 freetrade_isa_gbp, revolut_savings_eur, revolut_car_eur,
                 revolut_savings_gbp, trade_republic_eur, zopa_gbp,
+                tembo_savings_gbp, santander_gbp, kinga_spring_gbp,
                 eur_to_gbp_rate, total_gbp
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             data["freetrade_isa_gbp"],
             data["revolut_savings_eur"],
@@ -44,6 +58,9 @@ def insert_entry(data: dict) -> int:
             data["revolut_savings_gbp"],
             data["trade_republic_eur"],
             data["zopa_gbp"],
+            data["tembo_savings_gbp"],
+            data["santander_gbp"],
+            data["kinga_spring_gbp"],
             data["eur_to_gbp_rate"],
             data["total_gbp"],
         ))

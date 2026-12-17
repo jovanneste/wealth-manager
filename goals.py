@@ -9,26 +9,22 @@ def _goal(key: str) -> float | None:
         return None
 
 
-def get_goals(entry) -> list[dict] | None:
-    """Returns goal progress dicts, or None if no goals are configured."""
+def get_goals(entry, rate: float = 1.0) -> list[dict] | None:
+    """Returns goal progress dicts, or None if no goals are configured.
+    All tracked accounts are GBP now (the EUR ones closed), so `rate` is
+    unused here — kept as a parameter so callers don't need to change."""
     defs = [
         {
-            "name": "Emergency Fund",
-            "current": entry["trade_republic_eur"],
-            "target": _goal("GOAL_EMERGENCY_FUND_EUR"),
-            "symbol": "€",
-        },
-        {
-            "name": "Spring",
-            "current": entry["revolut_savings_gbp"],
-            "target": _goal("GOAL_REVOLUT_SAVINGS_GBP"),
+            "name": "Emergency Fund (Tembo)",
+            "current": entry["tembo_savings_gbp"],
+            "target": _goal("GOAL_EMERGENCY_FUND_GBP"),
             "symbol": "£",
         },
         {
-            "name": "Revolut savings (EUR)",
-            "current": entry["revolut_savings_eur"],
-            "target": _goal("GOAL_REVOLUT_SAVINGS_EUR"),
-            "symbol": "€",
+            "name": "Jo's Spring",
+            "current": entry["revolut_savings_gbp"],
+            "target": _goal("GOAL_REVOLUT_SAVINGS_GBP"),
+            "symbol": "£",
         },
     ]
 

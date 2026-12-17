@@ -4,220 +4,204 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-           background: #f1f5f9; margin: 0; padding: 16px; color: #1e293b; }
-    .container { max-width: 600px; margin: auto; }
-    .header { background: #2563eb; border-radius: 12px 12px 0 0;
-              padding: 24px 28px; color: white; }
-    .header h1 { margin: 0; font-size: 1.4rem; }
-    .header .date { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
-    .body { background: white; padding: 24px 28px; border-radius: 0 0 12px 12px; }
+    body { margin: 0; padding: 20px; background: #f6f3ef;
+           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+           color: #17140f; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 600px; margin: 0 auto; }
+    .card { background: #ffffff; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 1px 2px rgba(23,20,15,.04), 0 20px 40px rgba(23,20,15,.07); }
 
-    /* Total box */
-    .total-box { background: #eff6ff; border-radius: 10px; padding: 18px 20px;
-                 margin-bottom: 24px; display: flex; justify-content: space-between;
-                 align-items: center; flex-wrap: wrap; gap: 12px; }
-    .total-box .label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
-    .total-box .value { font-size: 2rem; font-weight: 700; color: #2563eb; }
-    .change { font-size: 0.85rem; margin-top: 6px; }
-    .change.up { color: #16a34a; }
-    .change.down { color: #dc2626; }
-    .change.neutral { color: #64748b; }
+    .header { background: #19160f; padding: 26px 30px 22px; }
+    .header h1 { margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+    .header .date { font-size: 0.8rem; color: rgba(255,255,255,.5); margin-top: 5px; font-weight: 500; }
 
-    /* Badges */
-    .badge { display: inline-block; font-size: 0.72rem; font-weight: 700;
-             padding: 2px 7px; border-radius: 20px; margin-left: 6px;
-             vertical-align: middle; white-space: nowrap; }
-    .badge.up   { background: #dcfce7; color: #15803d; }
-    .badge.down { background: #fee2e2; color: #b91c1c; }
+    .body { padding: 28px 30px 10px; }
 
-    /* Section label */
-    .section-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
-                     letter-spacing: 0.08em; color: #94a3b8; margin: 24px 0 14px; }
+    /* Hero */
+    .hero { background: #fbe6d8; border-radius: 16px; padding: 20px 22px; margin-bottom: 26px; }
+    .hero-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+                  color: #c9551f; margin-bottom: 9px; }
+    .hero-value-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .hero-value { font-size: 2.1rem; font-weight: 800; color: #17140f; letter-spacing: -0.01em; }
+    .hero-sub { font-size: 0.82rem; color: #8a5a3f; margin-top: 8px; }
+    .hero-change { font-size: 0.8rem; margin-top: 7px; font-weight: 700; }
+    .hero-change.up { color: #1f8a4c; }
+    .hero-change.down { color: #d6473f; }
+    .hero-change.neutral { color: #8a5a3f; }
 
-    /* Goals */
-    .goal { margin-bottom: 16px; }
-    .goal:last-child { margin-bottom: 0; }
-    .goal-header { display: flex; justify-content: space-between;
-                   align-items: baseline; margin-bottom: 7px; }
-    .goal-name  { font-size: 0.88rem; font-weight: 500; color: #334155; }
-    .goal-right { font-size: 0.78rem; color: #64748b; white-space: nowrap; padding-left: 8px; }
-    .goal-pct   { font-weight: 700; margin-left: 6px; }
-    .goal-pct.done { color: #16a34a; }
-    /* Table-based progress bar — maximum email client compatibility */
-    .progress-wrap { width: 100%; border-radius: 99px; overflow: hidden;
-                     background: #e2e8f0; height: 10px; }
-    .progress-fill { height: 10px; border-radius: 99px;
-                     background: linear-gradient(90deg, #2563eb, #60a5fa); }
-    .progress-fill.done { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .pill { display: inline-block; font-size: 0.73rem; font-weight: 700; padding: 4px 11px;
+            border-radius: 999px; vertical-align: middle; white-space: nowrap; }
+    .pill.up { background: #dcf3e4; color: #1f8a4c; }
+    .pill.down { background: #fbdedc; color: #d6473f; }
 
-    /* Account table */
-    table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-    th { text-align: left; font-size: 0.72rem; font-weight: 700;
-         text-transform: uppercase; letter-spacing: 0.06em;
-         color: #94a3b8; padding: 0 0 8px; }
-    th:last-child { text-align: right; }
-    td { padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.88rem; }
-    td:last-child { font-weight: 600; text-align: right; }
+    .section-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+                      letter-spacing: 0.09em; color: #a39a89; margin: 28px 0 14px; }
 
-    .chart-img { width: 100%; border-radius: 8px; margin-bottom: 16px; }
-    .rate-note { color: #94a3b8; font-size: 0.75rem; margin-top: 16px; margin-bottom: 24px; }
+    /* Goals — dark card, matches the dashboard's "Goals" card */
+    .goals-dark { background: #19160f; border-radius: 16px; padding: 22px 24px; margin-bottom: 8px; }
+    .goals-dark .section-title { color: rgba(255,255,255,.4); margin-top: 0; margin-bottom: 16px; }
+    .goal-row { padding: 13px 0; border-bottom: 1px solid #322c21; }
+    .goal-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .goal-top { display: flex; justify-content: space-between; align-items: baseline;
+                font-size: 0.86rem; font-weight: 600; color: #fff; margin-bottom: 9px; }
+    .goal-pct { font-weight: 800; color: #e3672c; }
+    .goal-pct.done { color: #4ade80; }
+    .goal-track { background: rgba(255,255,255,.1); border-radius: 999px; height: 7px; overflow: hidden; }
+    .goal-fill { height: 7px; border-radius: 999px; background: linear-gradient(90deg, #c9551f, #e3672c); }
+    .goal-fill.done { background: #4ade80; }
+    .goal-amt { font-size: 0.76rem; color: rgba(255,255,255,.45); font-weight: 600;
+                margin-top: 7px; display: block; }
 
-    /* History link button */
-    .history-btn { display: block; text-align: center; margin: 28px 0 4px;
-                   padding: 12px 20px; background: #f8fafc; border: 1.5px solid #e2e8f0;
-                   border-radius: 8px; color: #2563eb; text-decoration: none;
-                   font-size: 0.88rem; font-weight: 600; }
+    .chart-card { border: 1.5px solid #ece6dc; border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+    .chart-img { width: 100%; display: block; border-radius: 8px; }
+    .rate-note { color: #a39a89; font-size: 0.74rem; margin: 14px 0 4px; }
 
-    .footer { text-align: center; color: #94a3b8; font-size: 0.75rem; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+         letter-spacing: 0.06em; color: #a39a89; padding: 0 0 10px; }
+    th:last-child, td:last-child { text-align: right; }
+    td { padding: 11px 0; border-bottom: 1px solid #f1ece3; font-size: 0.87rem; }
+    td:last-child { font-weight: 700; }
+
+    .outflow-card { background: #fbe6d8; border-radius: 16px; padding: 18px 20px; margin-top: 4px; }
+    .outflow-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+                      letter-spacing: 0.08em; color: #c9551f; margin-bottom: 12px; }
+    .outflow-line { display: flex; justify-content: space-between; font-size: 0.87rem;
+                     padding: 5px 0; border-bottom: 1px solid rgba(201,85,31,.15); color: #78350f; }
+    .outflow-total { display: flex; justify-content: space-between; font-size: 0.9rem;
+                      padding-top: 12px; font-weight: 700; color: #78350f; }
+
+    .cta { display: block; text-align: center; margin: 30px 0 4px; padding: 14px 22px;
+           background: #19160f; border-radius: 999px; color: #ffffff !important;
+           text-decoration: none; font-size: 0.87rem; font-weight: 700; }
+
+    .footer { text-align: center; color: #a39a89; font-size: 0.74rem; margin-top: 22px; letter-spacing: 0.02em; }
 
     @media (max-width: 480px) {
-      body { padding: 8px; }
-      .header { padding: 20px 18px; border-radius: 10px 10px 0 0; }
-      .header h1 { font-size: 1.2rem; }
-      .body { padding: 18px 16px; }
-      .total-box { flex-direction: column; align-items: flex-start; gap: 8px; }
-      .total-box .value { font-size: 1.7rem; }
+      body { padding: 10px; }
+      .header { padding: 22px 20px; }
+      .body { padding: 22px 18px 6px; }
+      .hero-value { font-size: 1.7rem; }
       th:nth-child(2), td:nth-child(2) { display: none; }
-      td { font-size: 0.82rem; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>Wealth Report</h1>
-      <div class="date">{{ date }}</div>
-    </div>
-    <div class="body">
+    <div class="card">
+      <div class="header">
+        <h1>Wealth Report</h1>
+        <div class="date">{{ date }}</div>
+      </div>
+      <div class="body">
 
-      <!-- Total -->
-      <div class="total-box">
-        <div>
-          <div class="label">Total wealth</div>
-          <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">
-            excl. ISA: <strong style="color:#059669;">£{{ "{:,.2f}".format(total_ex_isa) }}</strong>
+        <!-- Total -->
+        <div class="hero">
+          <div class="hero-label">Total wealth</div>
+          <div class="hero-value-row">
+            <span class="hero-value">£{{ "{:,.2f}".format(total_gbp) }}</span>
+            {% if total_pct %}
+              <span class="pill {{ 'up' if total_pct.startswith('+') else 'down' }}">{{ total_pct }}</span>
+            {% endif %}
           </div>
+          <div class="hero-sub">excl. ISA: £{{ "{:,.2f}".format(total_ex_isa) }}</div>
           {% if total_change is not none %}
             {% if total_change > 0 %}
-              <div class="change up">▲ £{{ "%.2f"|format(total_change) }} vs last entry</div>
+              <div class="hero-change up">▲ £{{ "%.2f"|format(total_change) }} vs last entry</div>
             {% elif total_change < 0 %}
-              <div class="change down">▼ £{{ "%.2f"|format(total_change|abs) }} vs last entry</div>
+              <div class="hero-change down">▼ £{{ "%.2f"|format(total_change|abs) }} vs last entry</div>
             {% else %}
-              <div class="change neutral">No change vs last entry</div>
+              <div class="hero-change neutral">No change vs last entry</div>
             {% endif %}
           {% endif %}
         </div>
-        <div>
-          <span class="value">£{{ "{:,.2f}".format(total_gbp) }}</span>
-          {% if total_pct %}
-            {% if total_pct.startswith('+') %}
-              <span class="badge up">{{ total_pct }}</span>
-            {% else %}
-              <span class="badge down">{{ total_pct }}</span>
-            {% endif %}
-          {% endif %}
-        </div>
-      </div>
 
-      <!-- Goals -->
-      {% if goals %}
-        <div class="section-title">Goals</div>
-        {% for g in goals %}
-        <div class="goal">
-          <div class="goal-header">
-            <span class="goal-name">{{ g.name }}</span>
-            <span class="goal-right">
-              {{ g.symbol }}{{ "{:,.0f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}
-              <span class="goal-pct {{ 'done' if g.done else '' }}">· {{ g.pct }}%{% if g.done %} ✓{% endif %}</span>
-            </span>
+        <!-- Goals -->
+        {% if goals %}
+        <div class="goals-dark">
+          <div class="section-title">Goals</div>
+          {% for g in goals %}
+          <div class="goal-row">
+            <div class="goal-top">
+              <span>{{ g.name }}</span>
+              <span class="goal-pct {{ 'done' if g.done else '' }}">{{ g.pct }}%{% if g.done %} ✓{% endif %}</span>
+            </div>
+            <div class="goal-track">
+              <div class="goal-fill {{ 'done' if g.done else '' }}" style="width:{{ g.pct }}%"></div>
+            </div>
+            <span class="goal-amt">{{ g.symbol }}{{ "{:,.2f}".format(g.current) }} / {{ g.symbol }}{{ "{:,.0f}".format(g.target) }}</span>
           </div>
-          <div class="progress-wrap">
-            <div class="progress-fill {{ 'done' if g.done else '' }}"
-                 style="width:{{ g.pct }}%;height:10px;border-radius:99px;
-                        background:{{ '#4ade80' if g.done else '#2563eb' }};"></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Line chart -->
+        {% if chart_total %}
+          <div class="section-title">Wealth over time (excl. ISA)</div>
+          <div class="chart-card"><img class="chart-img" src="data:image/png;base64,{{ chart_total }}" alt="Wealth over time, excluding ISA"></div>
+        {% endif %}
+
+        <!-- Account breakdown table -->
+        <div class="section-title">Account breakdown</div>
+        <table>
+          <tr>
+            <th>Account</th>
+            <th>Original</th>
+            <th>In GBP</th>
+          </tr>
+          {% for row in accounts %}
+          <tr>
+            <td>{{ row.name }}</td>
+            <td style="color:#716a5c">{{ row.original }}</td>
+            <td>£{{ "%.2f"|format(row.gbp) }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+
+        <!-- Changes since last entry -->
+        {% if changes %}
+        <div class="section-title">Changes since last entry{% if days %} · {{ days }} day{{ 's' if days != 1 else '' }}{% endif %}</div>
+        <table>
+          <tr>
+            <th>Account</th>
+            <th style="text-align:right">Change</th>
+            <th style="text-align:right">%</th>
+          </tr>
+          {% for r in changes %}
+          <tr>
+            <td style="color:#17140f">{{ r.name }}</td>
+            <td style="text-align:right;font-weight:700;color:{{ '#1f8a4c' if r.up else '#d6473f' }}">
+              {{ '+' if r.up else '' }}{{ r.symbol }}{{ "%.2f"|format(r.diff) }}
+            </td>
+            <td style="text-align:right;color:{{ '#1f8a4c' if r.up else '#d6473f' }};font-size:0.8rem;">
+              {{ r.pct }}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% endif %}
+
+        <!-- Outflow alert -->
+        {% if outflow %}
+        <div class="outflow-card">
+          <div class="outflow-title">⚠ Outflow detected{% if days %} · last {{ days }} day{{ 's' if days != 1 else '' }}{% endif %}</div>
+          {% for item in outflow.lines %}
+          <div class="outflow-line">
+            <span>{{ item.name }}</span>
+            <span style="font-weight:700;color:#d6473f">−{{ item.symbol }}{{ "%.2f"|format(item.amount) }}</span>
+          </div>
+          {% endfor %}
+          <div class="outflow-total">
+            <span>Total outflow</span>
+            <span style="color:#d6473f">−£{{ "%.2f"|format(outflow.total_gbp) }}</span>
           </div>
         </div>
-        {% endfor %}
-      {% endif %}
+        {% endif %}
 
-      <!-- Line chart -->
-      {% if chart_total %}
-        <div class="section-title">Wealth over time</div>
-        <img class="chart-img" src="data:image/png;base64,{{ chart_total }}" alt="Wealth over time">
-      {% endif %}
+        <!-- History link -->
+        <a href="http://127.0.0.1:5050/" class="cta">View full history &amp; charts →</a>
 
-      <!-- Account breakdown table -->
-      <div class="section-title">Account breakdown</div>
-      <table>
-        <tr>
-          <th>Account</th>
-          <th>Original</th>
-          <th>In GBP</th>
-        </tr>
-        {% for row in accounts %}
-        <tr>
-          <td>{{ row.name }}</td>
-          <td style="color:#64748b">{{ row.original }}</td>
-          <td>£{{ "%.2f"|format(row.gbp) }}</td>
-        </tr>
-        {% endfor %}
-      </table>
-
-      <p class="rate-note">EUR → GBP rate used: {{ "%.4f"|format(rate) }}</p>
-
-      <!-- Changes since last entry -->
-      {% if changes %}
-      <div class="section-title">Changes since last entry{% if days %} · {{ days }} day{{ 's' if days != 1 else '' }}{% endif %}</div>
-      <table>
-        <tr>
-          <th>Account</th>
-          <th style="text-align:right">Change</th>
-          <th style="text-align:right">%</th>
-        </tr>
-        {% for r in changes %}
-        <tr>
-          <td style="color:#334155">{{ r.name }}</td>
-          <td style="text-align:right;font-weight:600;color:{{ '#16a34a' if r.up else '#dc2626' }}">
-            {{ '+' if r.up else '' }}{{ r.symbol }}{{ "%.2f"|format(r.diff) }}
-          </td>
-          <td style="text-align:right;color:{{ '#16a34a' if r.up else '#dc2626' }};font-size:0.8rem;">
-            {{ r.pct }}
-          </td>
-        </tr>
-        {% endfor %}
-      </table>
-      {% endif %}
-
-      <!-- Outflow alert -->
-      {% if outflow %}
-      <div style="background:#fff7ed;border-radius:10px;padding:16px 18px;margin-top:20px;margin-bottom:4px;">
-        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#92400e;margin-bottom:10px;">
-          ⚠ Outflow detected{% if days %} · last {{ days }} day{{ 's' if days != 1 else '' }}{% endif %}
-        </div>
-        {% for item in outflow.lines %}
-        <div style="display:flex;justify-content:space-between;font-size:0.88rem;padding:4px 0;border-bottom:1px solid #fed7aa;">
-          <span style="color:#78350f">{{ item.name }}</span>
-          <span style="font-weight:600;color:#dc2626">−{{ item.symbol }}{{ "%.2f"|format(item.amount) }}</span>
-        </div>
-        {% endfor %}
-        <div style="display:flex;justify-content:space-between;font-size:0.9rem;padding-top:10px;">
-          <span style="font-weight:600;color:#78350f">Total outflow</span>
-          <span style="font-weight:700;color:#dc2626">−£{{ "%.2f"|format(outflow.total_gbp) }}</span>
-        </div>
       </div>
-      {% endif %}
-
-      <!-- Pie chart -->
-      {% if chart_breakdown %}
-        <img class="chart-img" src="data:image/png;base64,{{ chart_breakdown }}" alt="Account breakdown">
-      {% endif %}
-
-      <!-- History link -->
-      <a href="http://127.0.0.1:5000/" class="history-btn">
-        View full history &amp; charts →
-      </a>
-
     </div>
     <div class="footer">Wealth Manager · Generated {{ date }}</div>
   </div>
