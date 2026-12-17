@@ -15,10 +15,11 @@ import json
 import os
 import uuid
 from datetime import date, datetime
+from paths import data_path
 
-SETTINGS_PATH = os.path.join(os.path.dirname(__file__), "data", "tax_settings.json")
-PAYMENTS_PATH = os.path.join(os.path.dirname(__file__), "data", "payments.json")
-TODOS_PATH = os.path.join(os.path.dirname(__file__), "data", "tax_todos.json")
+SETTINGS_PATH = data_path("tax_settings.json")
+PAYMENTS_PATH = data_path("payments.json")
+TODOS_PATH = data_path("tax_todos.json")
 
 # A deadline this many days out (or less) is flagged "soon".
 SOON_DAYS = 45

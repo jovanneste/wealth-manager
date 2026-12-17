@@ -29,12 +29,25 @@ cp .env.example .env   # then fill in your own values
 
 ```bash
 source wealth-env/bin/activate
-flask run --port 5050
+flask run
 ```
 
-Then open http://127.0.0.1:5050.
+Then open http://127.0.0.1:5050. `.flaskenv` points Flask at `src/app.py` and sets the port.
 
-`remind.py` sends a reminder email to log balances; schedule it with cron.
+`src/remind.py` sends a reminder email to log balances. Schedule it with cron, from the project root:
+
+```
+0 9 1,15 * * cd /path/to/wealth-manager && wealth-env/bin/python src/remind.py
+```
+
+## Layout
+
+```
+src/            the app: Flask routes, cash flow, tax, reports, email
+  templates/    pages and the email report
+  static/       icons
+data/           your personal data (gitignored)
+```
 
 ## Data
 
