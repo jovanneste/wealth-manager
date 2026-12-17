@@ -93,7 +93,7 @@
 
   /* ── Mosaic (Overview) ── */
   .mosaic-overview { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
-  .mosaic-row-top    { display: grid; grid-template-columns: 0.7fr 1.55fr; gap: 16px; }
+  .mosaic-row-top    { display: grid; grid-template-columns: 1fr 2fr 2fr; gap: 16px; }
   .mosaic-row-bottom { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
   /* Both cards in row 2 (salary chart, accounts) are sized to the same
      content height on purpose (chart-box--sm and acct-list's max-height
@@ -271,6 +271,8 @@
 
   /* ── Income & Tax ── */
   .tax-period-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .period-select { font: inherit; font-weight: 600; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+  .period-select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
   .tax-flag { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; }
   .tax-flag.pt { background: #e7efe7; color: #3c6e71; }
   .tax-flag.uk { background: var(--accent-soft); color: var(--accent-dim); }
@@ -294,6 +296,40 @@
   .gross-legend span { display: flex; align-items: center; gap: 6px; }
   .gross-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
   .gross-legend b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* deadlines checklist — compact, sits at the bottom of the Tax tab */
+  .todo-card { opacity: 0.92; }
+  .todo-list { max-height: 230px; overflow-y: auto; margin-top: 4px; padding-right: 6px; }
+  .todo-list::-webkit-scrollbar { width: 7px; }
+  .todo-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .scroll-box { max-height: 210px; overflow-y: auto; padding-right: 6px; }
+  .scroll-box::-webkit-scrollbar { width: 7px; }
+  .scroll-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .scroll-box table { font-size: 0.78rem; }
+  .scroll-box th, .scroll-box td { padding: 5px 9px; }
+  .scroll-box thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .todo-row { display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .todo-row:last-child { border-bottom: none; }
+  .todo-check { margin: 0; padding: 0; border: none; background: none; cursor: pointer; flex-shrink: 0; margin-top: 1px; line-height: 0; }
+  .todo-box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--text-faint); display: inline-flex; align-items: center; justify-content: center; }
+  .todo-box.checked { background: #3c6e71; border-color: #3c6e71; color: #fff; }
+  .todo-box svg { width: 9px; height: 9px; }
+  .todo-body { flex: 1; min-width: 0; }
+  .todo-text { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
+  .todo-row.is-done .todo-text { color: var(--text-faint); text-decoration: line-through; }
+  .todo-meta { display: flex; align-items: center; gap: 7px; margin-top: 2px; flex-wrap: wrap; }
+  .todo-due { font-size: 0.68rem; color: var(--text-faint); font-weight: 600; }
+  .todo-pill { font-size: 0.55rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 6px; border-radius: 20px; }
+  .todo-pill.overdue { background: #f6dcd6; color: #b23b22; }
+  .todo-pill.soon { background: var(--accent-soft); color: var(--accent-dim); }
+  .todo-pill.recurring { background: #e7efe7; color: #3c6e71; }
+  .todo-del { margin-left: auto; background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 0.82rem; opacity: 0; transition: opacity 0.12s; flex-shrink: 0; }
+  .todo-row:hover .todo-del { opacity: 1; }
+  .todo-add { display: flex; gap: 7px; margin-top: 14px; flex-wrap: wrap; }
+  .todo-add input[type="date"] { width: 140px; }
+  .todo-add input[type="text"] { flex: 1; min-width: 170px; }
+  .todo-add input { padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px; font-family: inherit; font-size: 0.78rem; background: var(--card); color: var(--text); }
+  .todo-add input:focus { border-color: var(--accent); outline: none; }
+  .todo-add button { padding: 6px 14px; border: none; border-radius: 7px; background: #3c6e71; color: #fff; font-weight: 600; font-size: 0.78rem; cursor: pointer; font-family: inherit; }
 
   @media (max-width: 780px) {
     .topbar { padding: 10px 16px; }
@@ -359,6 +395,14 @@
                 <p class="no-data">Chart appears once you have two or more entries.</p>
               {% endif %}
             </div>
+
+            {% if tax_yearly %}
+            <div class="card">
+              <h2>Income by year</h2>
+              <p class="cf-caption" style="margin-top:-6px;">Gross vs true net, £.</p>
+              <div class="chart-box chart-box--simple"><canvas id="chart-income-year"></canvas></div>
+            </div>
+            {% endif %}
           </div>
 
           {% if entry_count >= 1 %}
@@ -439,6 +483,7 @@
           {% endfor %}
         </div>
         {% endif %}
+
       </div>
 
 
@@ -487,14 +532,43 @@
 
         <div class="card">
           <h2>Monthly income by source</h2>
-          <p class="cf-caption" style="margin-top:-6px;">Gross £ each month. The dashed line marks the switch to UK tax residence.</p>
+          <p class="cf-caption" style="margin-top:-6px;">Gross £ each month by source (bars); the dark line is true net — to the bank minus your tax reserve (gap = tax, social security &amp; set-aside). The dashed line marks the switch to UK tax residence.</p>
           <div class="tax-chart-wrap"><canvas id="taxIncomeChart"></canvas></div>
         </div>
 
-        {% for p in tax_periods %}
         <div class="card">
-          <div class="tax-period-head">
-            <h2 style="margin-bottom:0;">{{ p.period }}</h2>
+          <h2>Month by month</h2>
+          <p class="cf-caption" style="margin-top:-6px;">Net income each month and how much to set aside for tax that month.</p>
+          <div class="table-wrap scroll-box">
+            <table>
+              <thead><tr><th>Month</th><th>Period</th><th>Net in</th><th>Set aside</th></tr></thead>
+              <tbody>
+                {% for m in tax_monthly_rows %}
+                <tr>
+                  <td>{{ m.month_label }}</td>
+                  <td style="color:var(--text-faint)">{{ m.period }}</td>
+                  <td>£{{ "{:,.2f}".format(m.net_gbp) }}</td>
+                  <td class="{{ 'total-cell' if m.set_aside else '' }}">{{ ('£' ~ "{:,.2f}".format(m.set_aside)) if m.set_aside else '—' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tax-period-head" style="gap:12px;flex-wrap:wrap;">
+            <h2 style="margin-bottom:0;">Tax period</h2>
+            <select id="periodSelect" class="period-select" onchange="showPeriod(this.value)">
+              {% for p in tax_periods %}
+              <option value="{{ p.period }}">{{ p.period }} · {{ 'Portugal' if p.country == 'PT' else 'UK Self Assessment' }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+        {% for p in tax_periods %}
+        <div class="period-panel" data-period="{{ p.period }}"{{ '' if loop.first else ' hidden' }}>
+          <div class="tax-period-head" style="margin-top:14px;">
             <span class="tax-flag {{ p.country|lower }}">{{ 'Portugal' if p.country == 'PT' else 'UK Self Assessment' }}</span>
           </div>
           <div class="tax-stats">
@@ -512,8 +586,8 @@
               <span class="tax-stat-val setaside">£{{ "{:,.0f}".format(p.set_aside) }}</span>
             </div>
             <div>
-              <span class="tax-stat-label">Yours to keep</span>
-              <span class="tax-stat-val">£{{ "{:,.0f}".format(p.keep_gbp) }}</span>
+              <span class="tax-stat-label">Net</span>
+              <span class="tax-stat-val">£{{ "{:,.0f}".format(p.net_gbp) }}</span>
             </div>
           </div>
 
@@ -527,7 +601,7 @@
             {% if p.other_gbp > 0 %}<div class="gross-seg other" style="width:{{ (p.other_gbp / g * 100) }}%"></div>{% endif %}
           </div>
           <div class="gross-legend">
-            <span><span class="gross-dot" style="background:#3c6e71"></span>Yours to keep <b>£{{ "{:,.0f}".format(p.keep_gbp) }}</b></span>
+            <span><span class="gross-dot" style="background:#3c6e71"></span>True net <b>£{{ "{:,.0f}".format(p.keep_gbp) }}</b></span>
             {% if p.set_aside > 0 %}<span><span class="gross-dot" style="background:var(--accent)"></span>Tax reserve <b>£{{ "{:,.0f}".format(p.set_aside) }}</b></span>{% endif %}
             {% if p.tax_withheld_gbp > 0 %}<span><span class="gross-dot" style="background:#2c2a26"></span>IRS withheld <b>£{{ "{:,.0f}".format(p.tax_withheld_gbp) }}</b></span>{% endif %}
             {% if p.social_security_gbp > 0 %}<span><span class="gross-dot" style="background:#a39a89"></span>Social security <b>£{{ "{:,.0f}".format(p.social_security_gbp) }}</b></span>{% endif %}
@@ -552,6 +626,7 @@
           </div>
         </div>
         {% endfor %}
+        </div>
 
         <div class="card">
           <h2>All income &amp; invoices</h2>
@@ -585,6 +660,43 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card todo-card">
+          <h2>Deadlines &amp; admin</h2>
+          <p class="cf-caption" style="margin-top:-6px;">Dated to-dos for the PT→UK move. Tick to mark done; overdue and due-soon (next 45 days) are flagged.</p>
+          <div class="todo-list">
+          {% for t in tax_todos %}
+          <div class="todo-row{{ ' is-done' if t.status == 'done' else '' }}">
+            <form method="POST" action="/todos/toggle" class="todo-check-form">
+              <input type="hidden" name="id" value="{{ t.id }}">
+              <button type="submit" class="todo-check" title="{{ 'Mark not done' if t.status == 'done' else 'Mark done' }}">
+                <span class="todo-box{{ ' checked' if t.status == 'done' else '' }}">
+                  {% if t.status == 'done' %}<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}
+                </span>
+              </button>
+            </form>
+            <div class="todo-body">
+              <div class="todo-text">{{ t.text }}</div>
+              <div class="todo-meta">
+                <span class="todo-due">{{ t.due_label }}</span>
+                {% if t.status == 'overdue' %}<span class="todo-pill overdue">Overdue</span>{% endif %}
+                {% if t.status == 'soon' %}<span class="todo-pill soon">Due soon</span>{% endif %}
+                {% if t.recurring %}<span class="todo-pill recurring">Recurring</span>{% endif %}
+              </div>
+            </div>
+            <form method="POST" action="/todos/delete">
+              <input type="hidden" name="id" value="{{ t.id }}">
+              <button type="submit" class="todo-del" title="Delete">✕</button>
+            </form>
+          </div>
+          {% endfor %}
+          </div>
+          <form method="POST" action="/todos/add" class="todo-add">
+            <input type="date" name="date" required>
+            <input type="text" name="text" placeholder="New deadline or admin task…" required>
+            <button type="submit">Add</button>
+          </form>
         </div>
       </div>
 
@@ -883,6 +995,43 @@ if (D.dates.length >= 2) {
   });
 }
 
+/* ── Income by year (Overview) — grouped bars: gross vs true net
+   (net to bank minus the tax reserve), one group per calendar year. ── */
+(function () {
+  var YB = {{ tax_yearly | tojson }};
+  var el = document.getElementById('chart-income-year');
+  if (!el || !YB || !YB.length) return;
+  var rows = YB.slice().sort(function (a, b) { return a.year < b.year ? -1 : 1; });
+  function gbp(v) { return '£' + Math.round(v).toLocaleString('en-GB'); }
+  new Chart(el, {
+    type: 'bar',
+    data: {
+      labels: rows.map(function (r) { return r.year; }),
+      datasets: [
+        { label: 'Gross', data: rows.map(function (r) { return r.gross_gbp; }),
+          backgroundColor: '#3c6e71', borderRadius: 4, categoryPercentage: 0.66, barPercentage: 0.9 },
+        { label: 'True net', data: rows.map(function (r) { return r.keep_gbp; }),
+          backgroundColor: '#e3672c', borderRadius: 4, categoryPercentage: 0.66, barPercentage: 0.9 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, position: 'top', align: 'end',
+          labels: { boxWidth: 8, boxHeight: 8, padding: 12, font: { size: 10 }, color: '#716a5c', usePointStyle: true, pointStyle: 'circle' } },
+        tooltip: { backgroundColor: '#19160f', titleColor: '#a39a89', titleFont: { size: 11, weight: '400' },
+          bodyColor: '#fff', bodyFont: { size: 12 }, padding: 10, cornerRadius: 8, displayColors: false,
+          callbacks: { label: function (ctx) { return '  ' + ctx.dataset.label + ': ' + gbp(ctx.parsed.y); } } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#a39a89', font: { size: 11 } }, border: { display: false } },
+        y: { beginAtZero: true, grid: { color: '#ece6dc' },
+          ticks: { color: '#a39a89', font: { size: 10 }, callback: function (v) { return gbp(v); } }, border: { display: false } },
+      },
+    },
+  });
+})();
+
 /* ── Projection chart — savings (excl. ISA) actual, plus two 12-month
    forward lines: "long-term average" (your whole-history pace) vs
    "recent trend" (just the last few entries), so a real change in how
@@ -1086,6 +1235,12 @@ document.querySelectorAll('.acct-item').forEach(function(item) {
    shown (Chart.js can't size into a hidden pane). ── */
 var TAXMI = {{ tax_monthly_json | safe }};
 var taxIncomeChart = null;
+function showPeriod(period) {
+  document.querySelectorAll('.period-panel').forEach(function (p) {
+    p.hidden = (p.dataset.period !== period);
+  });
+}
+
 function renderTaxIncomeChart() {
   var el = document.getElementById('taxIncomeChart');
   if (!el || taxIncomeChart || !TAXMI.labels || !TAXMI.labels.length) return;
@@ -1094,10 +1249,20 @@ function renderTaxIncomeChart() {
   var fallback = ['#a39a89', '#9a7126', '#2c2a26'];
   var datasets = TAXMI.series.map(function(s, i) {
     return {
+      type: 'bar',
       label: s.source, data: s.values,
       backgroundColor: palette[s.source] || fallback[i % fallback.length],
-      borderRadius: 0, borderSkipped: false, categoryPercentage: 0.82, barPercentage: 1.0, stack: 's',
+      borderRadius: 0, borderSkipped: false, categoryPercentage: 0.82, barPercentage: 1.0, stack: 's', order: 1,
     };
+  });
+  // Net line overlaid on the gross bars — the gap is the deductions (tax, SS).
+  datasets.push({
+    type: 'line',
+    label: 'True net',
+    data: TAXMI.net_total,
+    borderColor: '#19160f', borderWidth: 2,
+    pointRadius: 2.5, pointHoverRadius: 4, pointBackgroundColor: '#19160f', pointBorderColor: '#fff', pointBorderWidth: 1,
+    tension: 0.25, fill: false, stack: 'net', order: 0,
   });
 
   var annotations = {};
@@ -1126,8 +1291,10 @@ function renderTaxIncomeChart() {
             title: function(items) { return TAXMI.labels[items[0].dataIndex]; },
             label: function(ctx) { return '  ' + ctx.dataset.label + ': ' + fmtTax(ctx.parsed.y); },
             footer: function(items) {
-              var total = items.reduce(function(sum, item) { return sum + item.parsed.y; }, 0);
-              return 'Total: ' + fmtTax(total);
+              var gross = items.reduce(function(sum, item) {
+                return item.dataset.type === 'line' ? sum : sum + item.parsed.y;
+              }, 0);
+              return 'Gross total: ' + fmtTax(gross);
             },
           },
           footerColor: '#a39a89', footerFont: { size: 11, weight: '400' },
@@ -1165,6 +1332,8 @@ function renderCashflowPlot() {
       line: { width: 0 },
       label: SK.labels,
       color: SK.colors,
+      x: SK.x,
+      y: SK.y,
       hovertemplate: '%{label}<br>£%{value:,.0f}<extra></extra>',
     },
     link: {

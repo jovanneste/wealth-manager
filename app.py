@@ -12,7 +12,11 @@ from cashflow import (
     upsert_salary, get_events, add_event, update_event,
 )
 from isa_history import load_isa_history
-from tax import load_payments, load_settings, enrich, period_totals, monthly_income
+from tax import (
+    load_payments, load_settings, enrich, period_totals, monthly_income,
+    monthly_breakdown, yearly_totals, load_todos, toggle_todo, add_todo, delete_todo,
+    save_settings,
+)
 
 load_dotenv()
 
@@ -47,8 +51,179 @@ def apple_touch_icon_precomposed():
     return send_from_directory("static", "apple-touch-icon.png", mimetype="image/png")
 
 
+@app.template_filter("gbp")
+def gbp_filter(value, decimals: int = 0) -> str:
+    """£1,234 (or −£1,234), whole pounds unless decimals is given."""
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return "—"
+    text = f"£{abs(v):,.{decimals}f}"
+    return ("−" + text) if v < 0 and round(abs(v), decimals) else text
+
+
+@app.template_filter("longdate")
+def longdate_filter(value: str) -> str:
+    """'2027-01-01' -> '1 January 2027'."""
+    from datetime import datetime
+    try:
+        d = datetime.strptime(str(value)[:10], "%Y-%m-%d")
+    except ValueError:
+        return str(value)
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+@app.template_filter("monthname")
+def monthname_filter(value: str) -> str:
+    """'2026-11' -> 'November'."""
+    from datetime import datetime
+    try:
+        return datetime.strptime(str(value)[:7], "%Y-%m").strftime("%B")
+    except ValueError:
+        return str(value)
+
+
+# Old tab names (from redirects and bookmarks) -> new page ids.
+PAGE_ALIASES = {"overview": "overview", "cashflow": "cashflow", "tax": "tax",
+                "goals": "goals", "records": "records", "entries": "records", "add": "records"}
+
+
 @app.route("/")
 def dashboard():
+    basis = request.args.get("basis", "latest")
+    return render_template("ember.html", **_ember_context(basis),
+                           start_page=PAGE_ALIASES.get(request.args.get("tab", ""), "overview"))
+
+
+def _ember_context(basis: str) -> dict:
+    """Everything the Atelier-style pages need, from the real data."""
+    from datetime import date, datetime
+    entries = list(get_all_entries())
+    rate = entries[-1]["eur_to_gbp_rate"] if entries else get_eur_to_gbp()
+    cf = load_cashflow(rate, basis=basis)
+    settings = load_settings()
+    payments = load_payments()
+    enriched = enrich(payments, settings)
+    periods = period_totals(payments, settings)
+    monthly_rows = monthly_breakdown(payments, settings)
+    yearly = sorted(yearly_totals(payments, settings), key=lambda y: y["year"])
+    chart = _build_chart_data(entries)
+    since = _since_first(entries) or []
+    latest = entries[-1] if entries else None
+
+    # Cash-flow plan, grouped. The auto "Unallocated" bucket is what's left
+    # over, so it's shown as "Left over" rather than as a savings pot.
+    buckets = {"needs": [], "wants": [], "savings": []}
+    left_over = cf["gap"]
+    for o in cf["outflows"]:
+        if o["name"].startswith("Unallocated"):
+            left_over = o["amount"]
+            continue
+        buckets.setdefault(o.get("category", "wants"), []).append(o)
+    committed = round(sum(o["amount"] for b in buckets.values() for o in b), 2)
+    sources = []
+    for i in cf["income"]:
+        if i.get("children"):
+            sources += [{"k": f"{i['name']} · {c['name']}", "v": c["amount"]} for c in i["children"]]
+        else:
+            sources.append({"k": i["name"], "v": i["amount"]})
+    month = {
+        "in_after": cf["total_in"],
+        "reserve": cf["reserve"],
+        "to_bank": round(cf["total_in"] + cf["reserve"], 2),
+        "committed": committed,
+        "left": round(cf["total_in"] - committed, 2),
+        "label": datetime.strptime(cf["months"][-1], "%Y-%m").strftime("%B %Y") if cf["months"] else "",
+    }
+
+    # Which months are backed by a real PDF, which were copied forward.
+    month_status: dict[str, set] = {}
+    for p in enriched:
+        month_status.setdefault(p["date"][:7], set()).add("est" if p.get("estimated") else "real")
+    ledger = [dict(r, status=("real" if month_status.get(r["month"]) == {"real"} else
+                              "est" if month_status.get(r["month"]) == {"est"} else "mixed"))
+              for r in monthly_rows]
+
+    current_period = periods[0] if periods else None
+    for p in periods:
+        if p["period"] == f"PT-{date.today().year}":
+            current_period = p
+
+    rate_updated = settings.get("eur_per_gbp_updated")
+    rate_age_days = (date.today() - datetime.strptime(rate_updated, "%Y-%m-%d").date()).days if rate_updated else None
+
+    alloc = []
+    if latest:
+        alloc = [
+            {"k": "Freetrade ISA", "v": latest["freetrade_isa_gbp"]},
+            {"k": "Tembo emergency fund", "v": latest["tembo_savings_gbp"]},
+            {"k": "Jo's Spring", "v": latest["revolut_savings_gbp"]},
+            {"k": "Kinga's Spring", "v": latest["kinga_spring_gbp"]},
+            {"k": "Santander saver", "v": latest["santander_gbp"]},
+        ]
+        alloc = sorted([a for a in alloc if a["v"]], key=lambda a: -a["v"])
+
+    accounts = [dict(r, values=chart.get(r["series"], [])) for r in since if r["series"]]
+    accounts.sort(key=lambda a: -a["current"])
+
+    payload = {
+        "wealth": {"dates": chart.get("dates", []), "total": chart.get("total_gbp", []), "ex_isa": chart.get("ex_isa", [])},
+        "years": yearly,
+        "flow": {"sources": sources, "buckets": {k: round(sum(o["amount"] for o in v), 2) for k, v in buckets.items()},
+                 "left": month["left"], "total_in": cf["total_in"]},
+        "taxMonthly": monthly_income(payments, settings),
+        "periods": periods,
+        "projection": {k: chart.get(k) for k in ("dates_all", "savings_total", "proj_old", "proj_recent", "avg_old_monthly", "avg_recent_monthly")},
+    }
+
+    return {
+        "entries": list(reversed(entries)),
+        "entry_count": len(entries),
+        "overview": _overview_summary(entries),
+        "goals": get_goals(latest, rate) if latest else None,
+        "since_first": since,
+        "retired_accounts": _retired_accounts(entries),
+        "alloc": alloc,
+        "alloc_total": round(sum(a["v"] for a in alloc), 2),
+        "accounts": accounts,
+        "cf": cf,
+        "buckets": buckets,
+        "sources": sources,
+        "month": month,
+        "basis_options": [("latest", "Latest month"), ("typical", "Typical month"), ("avg", "3-month average")],
+        "years": yearly,
+        "periods": periods,
+        "current_period": current_period,
+        "ledger": ledger,
+        "latest_row": monthly_rows[0] if monthly_rows else None,
+        "todos": load_todos(),
+        "settings": settings,
+        "rate_age_days": rate_age_days,
+        "saving_pace": chart.get("avg_recent_monthly"),
+        "ember_json": json.dumps(payload),
+    }
+
+
+@app.route("/settings", methods=["POST"])
+def settings_update():
+    def num(field, scale=1.0):
+        raw = request.form.get(field, "").strip().replace("%", "")
+        try:
+            return float(raw) / scale if raw else None
+        except ValueError:
+            return None
+    rate = num("eur_per_gbp")
+    rates = {"pt_freelance": num("pt_freelance", 100), "uk_split_freelance": num("uk_split_freelance", 100)}
+    if rate is not None and not (0.5 <= rate <= 3):
+        flash("The exchange rate should be euros per pound, for example 1.20.", "error")
+        return redirect(url_for("dashboard", _anchor="tax"))
+    save_settings(eur_per_gbp=rate, rates=rates)
+    flash("Assumptions updated. Every figure has been recalculated.", "success")
+    return redirect(url_for("dashboard", _anchor="tax"))
+
+
+@app.route("/classic")
+def classic_dashboard():
     entries = list(get_all_entries())
     first_date = _fmt_date(entries[0]["submitted_at"]) if entries else None
     # Everything displays in £ now, including the EUR-denominated Cash Flow
@@ -77,6 +252,9 @@ def dashboard():
         tax_payments=enrich(load_payments()),
         tax_periods=period_totals(load_payments()),
         tax_monthly_json=json.dumps(monthly_income(load_payments())),
+        tax_monthly_rows=monthly_breakdown(load_payments()),
+        tax_yearly=yearly_totals(load_payments()),
+        tax_todos=load_todos(),
         active_tab=request.args.get("tab", "overview"),
     )
 
@@ -86,15 +264,42 @@ def history_redirect():
     return redirect(url_for("dashboard"))
 
 
+@app.route("/todos/toggle", methods=["POST"])
+def todos_toggle():
+    todo_id = request.form.get("id", "").strip()
+    if todo_id:
+        toggle_todo(todo_id)
+    return redirect(url_for("dashboard", tab="tax"))
+
+
+@app.route("/todos/add", methods=["POST"])
+def todos_add():
+    due_date = request.form.get("date", "").strip()
+    text = request.form.get("text", "").strip()
+    if not due_date or not text:
+        flash("A to-do needs both a date and a description.", "error")
+        return redirect(url_for("dashboard", tab="tax"))
+    add_todo(due_date, text)
+    return redirect(url_for("dashboard", tab="tax"))
+
+
+@app.route("/todos/delete", methods=["POST"])
+def todos_delete():
+    todo_id = request.form.get("id", "").strip()
+    if todo_id:
+        delete_todo(todo_id)
+    return redirect(url_for("dashboard", tab="tax"))
+
+
 @app.route("/events/add", methods=["POST"])
 def events_add():
     date = request.form.get("date", "").strip()
     text = request.form.get("text", "").strip()
     if not date or not text:
         flash("An event needs both a date and a description.", "error")
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("dashboard", tab="records"))
     add_event(date, text)
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("dashboard", tab="records"))
 
 
 @app.route("/events/edit", methods=["POST"])
@@ -104,9 +309,9 @@ def events_edit():
     text = request.form.get("text", "").strip()
     if not event_id or not date or not text:
         flash("An event needs both a date and a description.", "error")
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("dashboard", tab="records"))
     update_event(event_id, date, text)
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("dashboard", tab="records"))
 
 
 @app.route("/submit", methods=["POST"])
