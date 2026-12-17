@@ -1,7 +1,8 @@
 import json
 import os
+from paths import data_path
 
-ISA_HISTORY_PATH = os.path.join(os.path.dirname(__file__), "data", "isa_history.json")
+ISA_HISTORY_PATH = data_path("isa_history.json")
 
 
 def load_isa_history() -> list[dict]:

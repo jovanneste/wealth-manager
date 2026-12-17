@@ -1,7 +1,8 @@
 import sqlite3
 import os
+from paths import data_path
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "data", "wealth.db")
+DB_PATH = data_path("wealth.db")
 
 
 def get_conn():

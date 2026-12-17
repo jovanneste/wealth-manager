@@ -4,9 +4,10 @@ import uuid
 from datetime import datetime
 
 import tax
+from paths import data_path
 
-CASHFLOW_PATH = os.path.join(os.path.dirname(__file__), "data", "cashflow.json")
-SALARY_PATH = os.path.join(os.path.dirname(__file__), "data", "salary.json")
+CASHFLOW_PATH = data_path("cashflow.json")
+SALARY_PATH = data_path("salary.json")
 
 
 def _convert_amount(item: dict, rate: float) -> dict:

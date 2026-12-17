@@ -613,4 +613,4 @@ def _retired_accounts(entries: list) -> list[dict] | None:
 
 if __name__ == "__main__":
     init_db()
-    app.run(debug=False, port=5000)
+    app.run(debug=False, port=5050)
